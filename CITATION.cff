@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the preprint as below."
+title: "Entropy Games in Polynomial Time"
+authors:
+  - given-names: Jiashuo
+    family-names: Li
+preferred-citation:
+  type: unpublished
+  title: "Entropy Games in Polynomial Time"
+  authors:
+    - given-names: Jiashuo
+      family-names: Li

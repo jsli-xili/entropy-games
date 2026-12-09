@@ -1,0 +1,193 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb}
+\usepackage[margin=0.95in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rhoi}{\rho_i(M)}
+\title{Entropy Games in Polynomial Time}
+\author{Jiashuo Li}
+\address{Zhengzhou University of Light Industry}
+\subjclass[2020]{Primary 91A15; Secondary 68Q25, 15B48}
+\keywords{Entropy games, polynomial-time algorithms, maximum-norm contractions, spectral radius}
+\hypersetup{pdftitle={Entropy Games in Polynomial Time},pdfauthor={Jiashuo Li},pdfkeywords={entropy games, polynomial time, optimal positional strategies, spectral radius}}
+\begin{document}
+\begin{abstract}
+We prove that general entropy games with binary-encoded integer weights can be solved in deterministic polynomial time, answering the open question of Akian, Gaubert, Naepels and Terver. We compute optimal positional strategies for both players and exact algebraic growth rates at every initial state, without restrictions on the number of Despot states, matrix rank or irreducibility. The proof establishes a quantitative spectral comparison for the residual of a discounted operator. This comparison, combined with the maximum-norm contraction algorithm of OpenAI as presented by Fearnley, recovers exact optimal strategies from a single approximate fixed point.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+Akian, Gaubert, Naepels and Terver~\cite[p.~10:4]{AGNT} raised the following question at MFCS 2023:
+\begin{quote}
+\emph{``it is an open question whether general entropy games can be solved in polynomial time.''}
+\end{quote}
+We answer this question affirmatively.
+
+Entropy games were introduced by Asarin, Cervelle, Degorre, Dima, Horn and Kozyakin~\cite{ACD} in 2016. The threshold problem was shown to lie in $\mathrm{NP}\cap\mathrm{coNP}$. Akian, Gaubert, Grand-Cl\'ement and Guillaud~\cite{AGGG} developed an operator approach and obtained a polynomial-time algorithm when the number of significant Despot states is fixed. Allamigeon, Gaubert, Katz and Skomra~\cite{AGKS} obtained polynomial-time algorithms for fixed-rank unweighted games and pseudo-polynomial-time algorithms for fixed-rank weighted games. Their 2025 paper still lists the unrestricted complexity question as open. The results of~\cite{AGNT} also give iteration bounds under an irreducibility assumption.
+
+The maximum-norm contraction algorithm of OpenAI~\cite{OAI}, presented by Fearnley~\cite{Fearnley}, allows exponentially small discount gaps with polynomial bit complexity. To apply it to general entropy games, one must recover exact optimal strategies even when the growth rate depends on the initial state. We establish a uniform comparison between the one-sided discounted residual and the spectral radii of reachable strategy submatrices. A diagonal similarity and a reachability argument yield the comparison; integer-matrix eigenvalue separation then makes local greedy choices exact.
+
+\begin{theorem}\label{thm:main}
+Finite entropy games with binary-encoded positive integer weights on People's edges, with at least one outgoing edge at every state, admit a deterministic polynomial-bit-time algorithm computing simultaneously optimal positional strategies for both players and the exact growth-rate value at every initial state, represented as a real algebraic number. The algorithm uses one call to the maximum-norm contraction approximation algorithm.
+\end{theorem}
+In particular, the threshold decision problem for general entropy games belongs to~\(\mathrm P\). The result also covers rational weights: clearing denominators by a common positive integer of polynomial bit length scales all growth rates by that integer without changing optimal strategies. In the original model with a free initial state, the value is the maximum of the initial-state values~\cite[Proposition 11]{AGGG}.
+
+\section{Entropy games and discounted operators}
+We use the model of~\cite{AGGG}. A round starts at a state \(i\) of Despot, who selects a successor \(t\) of Tribune; Tribune selects a successor \(p\) of People, and People branches to the next Despot state \(j\) with multiplicity \(m_{pj}\). Write \(D,T,P\) for the three state sets, and \(N(a)\) for the successors of \(a\). The multiplicities are nonnegative integers, positive on edges. All successor sets are nonempty. Put \(n=|D|\) and
+\[
+ W=\max_{p\in P}\sum_{j\in D}m_{pj} \ge 1.
+\]
+The growth-rate payoff is the upper limiting \(k\)-th root of the total weight of length-\(k\) round histories from a specified initial state under the two strategies. Despot minimizes and Tribune maximizes this payoff. Positional strategies choose one successor at each of their respective states. By~\cite[Theorem 10]{AGGG}, both players possess positional strategies optimal simultaneously from all Despot states, even against history-dependent opponents. This also applies to the one-player games obtained by fixing a positional strategy.
+
+For fixed positional strategies \(\sigma,\tau\), define the round matrix
+\[
+ M^{\sigma,\tau}_{ij}=m_{\tau(\sigma(i)),j}.
+\]
+Its entries are nonnegative integers and its row sums lie in \([1,W]\). The payoff from \(i\), denoted \(V_i^{\sigma,\tau}\), is the spectral radius of the restriction of this matrix to the vertices reachable from \(i\) along positive entries. Equivalently, it is the largest Perron root of a reachable strongly connected component; see~\cite[Section 7.4]{AGGG}. In particular, \(1\le V_i^{\sigma,\tau}\le W\).
+
+For \(y\in\R^D\), define the logarithmic dynamic programming operator
+\[
+ F_i(y)=\min_{t\in N(i)}\max_{p\in N(t)}
+                 \log\!\left(\sum_{j\in D}m_{pj}e^{y_j}\right).
+\]
+It is monotone and additively homogeneous: \(F(y+c\one)=F(y)+c\one\). These properties imply nonexpansiveness in the maximum norm. Fix a positive integer \(B\ge\log W\), and write \(\gamma=1-\delta\), where \(0<\delta\le1/4\). The map
+\[
+ G_\delta(x)=\delta F(\gamma x/\delta)
+\]
+is a \(\gamma\)-contraction on \([0,B]^D\) and maps this cube into itself. Indeed, each logarithmic sum at \(\gamma x/\delta\) is between zero and \(\log W+\gamma B/\delta\). For a fixed matrix \(M\), we use the notation
+\[
+ G^M_\delta(x)_i=\delta\log\!\left(\sum_j M_{ij}e^{\gamma x_j/\delta}\right).
+\]
+
+\section{A spectral comparison lemma}
+A diagonal similarity turns the discounted residual into a row sum. Reachability then relates these row sums to the growth rate from each initial state.
+
+\begin{lemma}\label{lem:spectral}
+Let \(M\) be an \(n\)-by-\(n\) nonnegative integer matrix with row sums in \([1,W]\), and let \(x\in[0,B]^n\), where \(B\ge\log W\). For \(0<\delta\le1/4\), put
+\[
+ h=2\delta\log(4W/\delta),\qquad
+ E=2n\delta\bigl(B+\log(4W/\delta)+2\bigr).
+\]
+If \(G^M_\delta(x)\le x+\delta^2\one\), then \(\log\rhoi\le x_i+E\) for every \(i\). If \(G^M_\delta(x)\ge x-\delta^2\one\), then \(\log\rhoi\ge x_i-E\) for every \(i\). Here \(\rhoi\) is the spectral radius of the restriction of \(M\) to the vertices reachable from \(i\).
+\end{lemma}
+\begin{proof}
+The reachable set from any vertex is closed under outgoing edges. Its submatrix has row sums at least one, so its spectral radius is positive. Introduce the diagonal similarity
+\[
+ Q=\diag(e^{\gamma x_j/\delta}),\qquad A=Q^{-1}MQ.
+\]
+The row sums of \(A\) satisfy the exact identity
+\begin{equation}\label{eq:rows}
+ \sum_j A_{ij}=\exp\!\left(x_i+\frac{G^M_\delta(x)_i-x_i}{\delta}\right).
+\end{equation}
+Thus the residual controls the row sums of a matrix with the same spectrum as \(M\), including on every principal submatrix.
+
+\smallskip\noindent\emph{Upper bound.}
+Assume the upper residual inequality. If \(M_{ab}>0\), then \(M_{ab}\ge1\), and~\eqref{eq:rows} gives
+\[
+ e^{\gamma(x_b-x_a)/\delta}\le A_{ab}\le e^{x_a+\delta}.
+\]
+Consequently \(x_b-x_a\le\delta(B+\delta)/\gamma\le2\delta(B+1)\). Every reachable vertex \(j\) can be reached by a simple path of at most \(n-1\) edges. Hence
+\[
+ x_j\le x_i+2(n-1)\delta(B+1).
+\]
+Applying the maximum row-sum bound on the reachable submatrix of \(A\), we obtain
+\[
+ \log\rhoi\le x_i+2(n-1)\delta(B+1)+\delta\le x_i+E.
+\]
+
+\smallskip\noindent\emph{Lower bound.}
+Assume the lower residual inequality. Retain only those positive entries \(M_{ab}\) for which \(x_b\ge x_a-h\). Let \(S\) be the set reachable from \(i\) through retained edges, including \(i\). Then
+\[
+ x_a\ge x_i-(n-1)h\qquad(a\in S).
+\]
+Every edge from \(S\) to its complement was discarded. Its contribution to the row sum of \(A\), summed over all such edges at a given \(a\in S\), is at most
+\[
+ W e^{-\gamma h/\delta}\le \delta/4,
+\]
+since \(2\gamma\ge1\). The row sums of the principal submatrix \(A[S]\) therefore obey
+\[
+ \sum_{b\in S}A_{ab}\ge e^{x_a-\delta}-\delta/4\ge e^{x_a-2\delta}.
+\]
+For the last inequality, use \(e^{-\delta}-e^{-2\delta}\ge\delta e^{-2\delta}\ge\delta/4\) and \(x_a\ge0\). By the minimum row-sum bound, and monotonicity of spectral radius under passage from a principal submatrix to the full nonnegative matrix on the original reachable set,
+\[
+ \log\rhoi\ge x_i-(n-1)h-2\delta\ge x_i-E.
+\]
+This completes the proof.
+\end{proof}
+
+\section{Exact strategies from a single approximate fixed point}
+\subsection{Choice of discount and oracle precision}
+By the integer-matrix root separation bound in~\cite[Corollary 29]{AGGG}, there is an explicitly computable positive rational \(\Delta\le1\) such that any two distinct numbers \(\log V_i^{\sigma,\tau}\) and \(\log V_i^{\sigma',\tau'}\) differ by at least \(\Delta\), uniformly in the initial state and the policies. Indeed, the characteristic polynomials have degree at most \(n\) and coefficient bit lengths polynomial in \(n+\log W\); dividing the separation bound for their positive roots by \(W\) gives a bound for their logarithms. In particular, one may take \(\Delta=\eta_{\mathrm{sep}}(n,W)/W\), using the explicit rational bound in that corollary. Its bit length is polynomial in the input length.
+
+Choose a dyadic \(\delta\in(0,1/4]\) satisfying \(2E<\Delta\). Such a choice can be made using polynomially many bits and polynomial time. For example, take \(B=1+\lceil\log_2 W\rceil\), and try \(\delta=2^{-k}\), starting at \(k=2\), until
+\[
+ 4n\,2^{-k}(2B+k+4)<\Delta.
+\]
+This rational test suffices because \(\log(4W/\delta)\le B+k+2\). Its first successful \(k\) is polynomial in the input length.
+
+Apply the maximum-norm contraction algorithm~\cite[Theorem 4.1]{Fearnley} to the map \(z\mapsto G_\delta(Bz)/B\) on \([0,1]^n\), with residual tolerance \(\delta^2/(2B)\). Rescaling the output gives a rational point \(x\in[0,B]^n\) with
+\[
+ \|G_\delta(x)-x\|_\infty\le\delta^2/2.
+\]
+The required oracle precision and the logarithm of the inverse contraction gap are polynomially bounded. For oracle evaluation in the bit model, write the logarithmic sum for a People state as
+\[
+ \log\sum_j m_{pj}e^{y_j}=a+\log\sum_j m_{pj}e^{y_j-a},
+ \qquad a=\max_{j:m_{pj}>0}y_j.
+\]
+Here \(y=\gamma x/\delta\) is rational with polynomial bit length at the rational query points. The inner sum is in \([1,W]\). To evaluate it to \(2^{-q}\) absolute accuracy, terms with sufficiently negative exponents (of magnitude larger than \(O(q+\log(nW))\)) can be discarded, while the remaining exponentials and the logarithm can be approximated by standard rational numerical algorithms in polynomial bit time. Minima and maxima do not increase the absolute error.
+
+\subsection{Recovery of optimal strategies}
+For each \(p\in P\), approximate
+\[
+ c_p=\delta\log\sum_j m_{pj}e^{\gamma x_j/\delta}
+\]
+by a rational \(\widetilde c_p\) with error at most \(\delta^2/4\). Choose Tribune's action once at each of its states, and then choose Despot's action using the same approximations:
+\begin{align*}
+ \widehat\tau(t)&\in\arg\max_{p\in N(t)}\widetilde c_p,\\
+ \widehat\sigma(i)&\in\arg\min_{t\in N(i)}\max_{p\in N(t)}\widetilde c_p.
+\end{align*}
+Ties may be resolved arbitrarily.
+
+Since each \(c_p\) differs from \(\widetilde c_p\) by at most \(\delta^2/4\), the corresponding minimum of maxima differs from \(G_\delta(x)_i\) by at most \(\delta^2/4\). For every positional \(\sigma,\tau\), the choices above thus give
+\[
+ c_{\tau(\widehat\sigma(i))}\le G_\delta(x)_i+\delta^2/2,\qquad
+ c_{\widehat\tau(\sigma(i))}\ge G_\delta(x)_i-\delta^2/2.
+\]
+Combining these inequalities with the fixed-point residual gives
+\begin{align*}
+ G^{M^{\widehat\sigma,\tau}}_\delta(x)&\le x+\delta^2\one,\\
+ G^{M^{\sigma,\widehat\tau}}_\delta(x)&\ge x-\delta^2\one.
+\end{align*}
+Apply Lemma~\ref{lem:spectral} to these two matrices. For each initial state \(i\),
+\[
+ \log V_i^{\widehat\sigma,\tau}\le x_i+E,
+ \qquad
+ \log V_i^{\sigma,\widehat\tau}\ge x_i-E.
+\]
+The difference of the two logarithms is at most \(2E<\Delta\). By the separation bound, it cannot be positive. Thus
+\begin{equation}\label{eq:saddle}
+ V_i^{\widehat\sigma,\tau}\le V_i^{\sigma,\widehat\tau}
+ \qquad\text{for all positional }\sigma,\tau\text{ and all }i.
+\end{equation}
+Taking \(\sigma=\widehat\sigma\) and \(\tau=\widehat\tau\) in turn shows the saddle inequalities. Positional determinacy for each one-player restriction extends them to arbitrary opponents, so both computed strategies are optimal simultaneously at all initial states.
+
+\subsection{Exact values and complexity}
+Form \(M^{\widehat\sigma,\widehat\tau}\), compute its strongly connected components, and compute their characteristic polynomials and largest nonnegative real roots (a zero block contributes zero). Standard polynomial-time integer polynomial arithmetic and real-root isolation give exact algebraic representations of these roots. For each initial state, select the largest root among its reachable components, using exact algebraic comparison. The same arithmetic permits comparison with any rational threshold. Every step is polynomial in the input bit length, and the contraction solver was called once. This proves Theorem~\ref{thm:main}.
+
+\paragraph{Acknowledgment.} Motivated by the recent maximum-norm contraction algorithm, the author initiated this investigation. ChatGPT assisted in connecting existing mathematical results, developing the proofs, and preparing the manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{AGGG} M.~Akian, S.~Gaubert, J.~Grand-Cl\'ement, and J.~Guillaud, \href{https://arxiv.org/abs/1904.05151v1}{\emph{The operator approach to entropy games}}, Theory Comput. Syst. 63 (2019), 1089--1130; arXiv:1904.05151v1.
+\bibitem{AGKS} X.~Allamigeon, S.~Gaubert, R.~D.~Katz, and M.~Skomra, \href{https://arxiv.org/abs/2206.09044v2}{\emph{Universal complexity bounds based on value iteration for stochastic mean payoff games and entropy games}}, Inform. Comput. 302 (2025), 105236.
+\bibitem{AGNT} M.~Akian, S.~Gaubert, U.~Naepels, and B.~Terver, \href{https://doi.org/10.4230/LIPIcs.MFCS.2023.10}{\emph{Solving irreducible stochastic mean-payoff games and entropy games by relative Krasnoselskii--Mann iteration}}, MFCS 2023, LIPIcs 272, 10:1--10:15.
+\bibitem{ACD} E.~Asarin, J.~Cervelle, A.~Degorre, C.~Dima, F.~Horn, and V.~Kozyakin, \href{https://doi.org/10.4230/LIPIcs.STACS.2016.11}{\emph{Entropy games and matrix multiplication games}}, STACS 2016, LIPIcs 47, 11:1--11:14.
+\bibitem{Fearnley} J.~Fearnley, \emph{How OpenAI solved the $L_\infty$-norm contraction problem in polynomial time}, \href{https://arxiv.org/abs/2612.02217v1}{arXiv:2612.02217v1} (2026).
+\bibitem{OAI} OpenAI, \href{https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/Strongly-polynomial-linear-programming-November-24-2026/paper.pdf}{\emph{Strongly polynomial linear programming}}, preprint, 24 November 2026.
+\end{thebibliography}
+\end{document}
