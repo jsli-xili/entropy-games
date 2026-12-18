@@ -1,6 +1,8 @@
 # Entropy Games in Polynomial Time
 
-This repository contains the paper *Entropy Games in Polynomial Time* by Jiashuo Li and Haoran Xu (equal contribution, in the listed order), and its Lean 4 development.
+This repository contains the paper *Entropy Games in Polynomial Time* by **Jiashuo Li** (Zhengzhou University of Light Industry) and **Haoran Xu** (Henan Polytechnic University), and its Lean 4 development.
+
+Both authors contributed equally and share first authorship.
 
 [Paper (PDF, previous revision)](paper/Entropy-Games-in-Polynomial-Time.pdf) · [LaTeX source](paper/Entropy-Games-in-Polynomial-Time.tex)
 
