@@ -2,7 +2,7 @@
 
 > **Review branch — not release-ready.** The authoritative TeX source has been revised; the checked-in PDF remains the previous version pending rebuild and synchronization. The Lean files are initial drafts until the verification workflow succeeds. See the [internal referee report](Verification/referee-report.tex) and [formalization scope](Verification/formalization-scope.tex).
 
-Preprint by **Jiashuo Li** (Zhengzhou University of Light Industry), 2026.
+Preprint by **Jiashuo Li** (Zhengzhou University of Light Industry) and **Haoran Xu** (Henan Polytechnic University), 2026. Both authors contributed equally and share first authorship; author order is as listed.
 
 [Paper (PDF)](paper/Entropy-Games-in-Polynomial-Time.pdf) · [LaTeX source](paper/Entropy-Games-in-Polynomial-Time.tex) · [Citation metadata](CITATION.cff) · [Technical notes](docs/technical-notes.md)
 
