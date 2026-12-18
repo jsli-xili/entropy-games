@@ -5,6 +5,11 @@ authors:
   - given-names: Jiashuo
     family-names: Li
     affiliation: "Zhengzhou University of Light Industry"
+  - given-names: Haoran
+    family-names: Xu
+    affiliation: "Henan Polytechnic University"
+    email: "362422020120@home.hpu.edu.cn"
+    orcid: "https://orcid.org/0009-0002-5645-467X"
 repository-code: "https://github.com/jsli-xili/entropy-games-in-polynomial-time"
 url: "https://github.com/jsli-xili/entropy-games-in-polynomial-time"
 type: software
@@ -20,5 +25,10 @@ preferred-citation:
     - given-names: Jiashuo
       family-names: Li
       affiliation: "Zhengzhou University of Light Industry"
+    - given-names: Haoran
+      family-names: Xu
+      affiliation: "Henan Polytechnic University"
+      email: "362422020120@home.hpu.edu.cn"
+      orcid: "https://orcid.org/0009-0002-5645-467X"
   year: 2026
   url: "https://github.com/jsli-xili/entropy-games-in-polynomial-time"
