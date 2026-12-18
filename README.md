@@ -1,5 +1,7 @@
 # Entropy Games in Polynomial Time
 
+> **Review branch — not release-ready.** The authoritative TeX source has been revised; the checked-in PDF remains the previous version pending rebuild and synchronization. The Lean files are initial drafts until the verification workflow succeeds. See the [internal referee report](Verification/referee-report.tex) and [formalization scope](Verification/formalization-scope.tex).
+
 Preprint by **Jiashuo Li** (Zhengzhou University of Light Industry), 2026.
 
 [Paper (PDF)](paper/Entropy-Games-in-Polynomial-Time.pdf) · [LaTeX source](paper/Entropy-Games-in-Polynomial-Time.tex) · [Citation metadata](CITATION.cff) · [Technical notes](docs/technical-notes.md)
@@ -41,4 +43,14 @@ The bibliography is included in the source; no separate BibTeX run is required.
 
 Please cite the preprint using [CITATION.cff](CITATION.cff). See the [releases page](https://github.com/jsli-xili/entropy-games-in-polynomial-time/releases) for any subsequently archived versions.
 
-This is a research preprint, not a peer-reviewed publication. The repository currently contains a mathematical proof rather than an executable solver or a machine-checked formalization. The manuscript discloses assistance from ChatGPT in the acknowledgment.
+This is a research preprint, not a peer-reviewed publication. The repository currently contains a mathematical proof and an initial, not-yet-verified Lean development rather than an executable solver or a completed machine-checked formalization. The manuscript discloses assistance from ChatGPT in the acknowledgment.
+
+## Verification (initial development)
+
+```sh
+lake update
+lake exe cache get
+python3 Verification/verify.py
+```
+
+The repository follows the MMN layout with a root Lean import, modular sources, a separate axiom audit and pinned toolchain. The verification command checks only the specific theorems listed in CoreAudit.lean. See Verification/formalization-scope.tex for statement correspondence and remaining work. Do not treat successful checks of these sublemmas as verification of the full polynomial-time result.

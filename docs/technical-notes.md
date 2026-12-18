@@ -4,7 +4,7 @@ These notes make the proof interfaces and scope easier to inspect. They suppleme
 
 ## External dependencies
 
-- [Akian et al., The operator approach to entropy games (2019), arXiv v1](https://arxiv.org/abs/1904.05151v1): positional determinacy (Theorem 10), the free-initial-state interpretation (Proposition 11), and integer-matrix eigenvalue separation (Corollary 29).
+- [Akian et al., The operator approach to entropy games (2019), arXiv v1](https://arxiv.org/abs/1904.05151v1): positional determinacy (Theorem 10), the free-initial-state interpretation (Proposition 11), and background on integer-matrix eigenvalue separation. The revised manuscript proves its own explicit bound.
 - [Fearnley, How OpenAI solved the L-infinity-norm contraction problem in polynomial time, arXiv v1](https://arxiv.org/abs/2612.02217v1): Theorem 4.1 and the finite-precision oracle reduction in Section 4.
 - Standard nonnegative matrix spectral-radius bounds, strongly connected components, integer polynomial arithmetic and exact real-root isolation.
 
@@ -22,12 +22,12 @@ Fearnley's finite-grid reduction needs only such rational evaluations. Equivalen
 
 The spectral comparison is statewise rather than a global Perron-root estimate. For the upper bound, the reachable set in the original matrix is closed under outgoing edges. For the lower bound, delete edges that decrease the coordinate by more than h, then use the principal submatrix on the set reachable via retained edges. This submatrix need not be irreducible or closed in the original matrix; the lost row mass is bounded and spectral radius is monotone under nonnegative matrix inclusion.
 
-The positive payoff from each state is an eigenvalue of a reachable integer submatrix (equivalently of the full strategy matrix, by the SCC decomposition). Its dimension is at most n, its entries are bounded by W, and the payoff lies in [1,W]. The separation bound for distinct positive eigenvalues therefore applies uniformly across states and policy pairs. Dividing the eigenvalue gap by W yields a valid logarithmic gap.
+The positive payoff from each state is an eigenvalue of a reachable integer submatrix (equivalently of the full strategy matrix, by the SCC decomposition). Its dimension is at most n, its entries are bounded by W, and the payoff lies in [1,W]. The revised manuscript proves a gap of (2W)^(-2n^2) for distinct eigenvalues using the discriminant of a monic square-free integer polynomial. Dividing by W gives a uniform logarithmic gap across states and policy pairs.
 
 For the extracted policies, the upper and lower residual inequalities apply to every positional opponent. Once twice the spectral error is smaller than the logarithmic gap, the ordering of the two payoffs is exact. Positional determinacy in each one-player restriction extends these saddle inequalities to history-dependent opponents.
 
 ## Scope of verification
 
-The repository does not currently contain a Lean development or an executable implementation of the contraction solver. A useful first formalization target is the manuscript's spectral comparison lemma, followed by the separation-to-saddle argument. A formal proof of the complete polynomial-time theorem would additionally require formalizing the external contraction algorithm (or explicitly stating it as a hypothesis), positional determinacy, exact algebraic computation and bit complexity.
+The review branch contains an initial Lean development, not yet validated, and no executable implementation of the contraction solver. A useful first formalization target is the manuscript's spectral comparison lemma, followed by the separation-to-saddle argument. A formal proof of the complete polynomial-time theorem would additionally require formalizing the external contraction algorithm (or explicitly stating it as a hypothesis), positional determinacy, exact algebraic computation and bit complexity.
 
 No claim of full machine verification is made.

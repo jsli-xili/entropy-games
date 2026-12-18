@@ -14,3 +14,8 @@ __pycache__/
 *.synctex.gz
 .DS_Store
 Thumbs.db
+
+# Lean and generated audit logs
+.lake/
+Verification/LocalLogs/
+build/

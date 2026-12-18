@@ -1,0 +1,29 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb}
+\title{Formalization Scope and Statement Correspondence}
+\date{18 December 2026}
+\begin{document}
+\maketitle
+\section{Status}
+This is an initial Lean development, not a certificate of the full polynomial-time theorem.
+The version of Lean and mathlib is pinned to 4.34.1, following the companion MMN repository. The development must pass the kernel and axiom checks before its individual lemmas can be called verified.
+\section{Implemented draft statements}
+\begin{description}
+\item[upperResidual, lowerResidual:] Propagation of the two $\delta^2/4$ approximation errors and the $\delta^2/2$ fixed-point residual.
+\item[separatedLe:] Exact ordering from a gap and $2E<\Delta$.
+\item[positionalSaddle:] The statewise saddle inequalities for log-payoffs, assuming both spectral estimates and the uniform separation bound.
+\item[pathUpper, pathLower:] Telescoping along finite sequences, assuming the per-edge bound.
+\item[lowerRowMargin:] The analytic row-mass margin used in the lower spectral estimate.
+\item[diagonalRowIdentity:] The finite-row identity for the exponential diagonal similarity.
+\end{description}
+\section{Outstanding proof modules}
+\begin{enumerate}
+\item Finite graph reachability and simple-path length.
+\item Nonnegative matrices, principal restrictions, diagonal similarity and Perron-root comparison.
+\item Both sides of the actual spectral comparison with the manuscript's constants.
+\item Root separation via square-free characteristic polynomials and integer discriminants.
+\item The finite game model, greedy policy selection and payoff semantics; distinguish positional and history-dependent strategies.
+\item Numerical evaluation and polynomial bit-cost accounting; the external contraction theorem and positional determinacy, explicitly identified if used as hypotheses.
+\end{enumerate}
+The current audit forbids new axiom declarations and proof placeholders, and prints the kernel dependencies of the listed lemmas. Successful compilation of these lemmas does not establish items 1--6.
+\end{document}

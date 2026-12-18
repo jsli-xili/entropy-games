@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""Build Lean and fail on unproved placeholders or unexpected axioms."""
+import pathlib
+import re
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+OUT = ROOT / "Verification" / "LocalLogs"
+OUT.mkdir(parents=True, exist_ok=True)
+files = [ROOT / "EntropyGames.lean", ROOT / "CoreAudit.lean"]
+files += sorted((ROOT / "EntropyGames").rglob("*.lean"))
+for path in files:
+    source = path.read_text(encoding="utf-8")
+    if re.search(r"\b(sorry|admit|sorryAx)\b|(?m:^\s*(axiom|constant)\s)", source):
+        sys.exit(f"Forbidden placeholder or axiom in {path}")
+def run(args, name):
+    process = subprocess.run(args, cwd=ROOT, text=True, stdout=subprocess.PIPE,
+                             stderr=subprocess.STDOUT)
+    (OUT / name).write_text(process.stdout, encoding="utf-8")
+    print(process.stdout, end="")
+    if process.returncode:
+        sys.exit(process.returncode)
+    return process.stdout
+run(["lake", "build"], "build.log")
+audit = run(["lake", "env", "lean", "CoreAudit.lean"], "axioms.log")
+expected = ["upperResidual", "lowerResidual", "separatedLe", "positionalSaddle",
+            "pathUpper", "pathLower", "lowerRowMargin", "diagonalRowIdentity"]
+allowed = {"propext", "Classical.choice", "Quot.sound"}
+for theorem in expected:
+    pattern = r"'EntropyGames\." + theorem + r"' depends on axioms:\s*\[([^\]]*)\]"
+    match = re.search(pattern, audit)
+    if match is None:
+        if re.search(r"'EntropyGames\." + theorem + r"' does not depend on any axioms", audit):
+            continue
+        sys.exit(f"Missing audit result for {theorem}")
+    actual = {part.strip() for part in match.group(1).split(",") if part.strip()}
+    if not actual <= allowed:
+        sys.exit(f"Unexpected axioms for {theorem}: {actual - allowed}")
+print("All eight listed theorems built and passed the axiom audit.")
