@@ -38,3 +38,6 @@ import EntropyGames
 #print axioms EntropyGames.stateRadius_ge_one
 #print axioms EntropyGames.statewiseSpectralUpper
 #print axioms EntropyGames.statewiseSpectralLower
+
+#print axioms EntropyGames.spectral_comparison
+#print axioms EntropyGames.optimal_positional_from_approx
