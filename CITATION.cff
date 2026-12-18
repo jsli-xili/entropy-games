@@ -4,9 +4,21 @@ title: "Entropy Games in Polynomial Time"
 authors:
   - given-names: Jiashuo
     family-names: Li
+    affiliation: "Zhengzhou University of Light Industry"
+repository-code: "https://github.com/jsli-xili/entropy-games-in-polynomial-time"
+url: "https://github.com/jsli-xili/entropy-games-in-polynomial-time"
+type: software
+keywords:
+  - entropy games
+  - polynomial-time algorithms
+  - spectral radius
+  - maximum-norm contractions
 preferred-citation:
   type: unpublished
   title: "Entropy Games in Polynomial Time"
   authors:
     - given-names: Jiashuo
       family-names: Li
+      affiliation: "Zhengzhou University of Light Industry"
+  year: 2026
+  url: "https://github.com/jsli-xili/entropy-games-in-polynomial-time"
