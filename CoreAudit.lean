@@ -18,3 +18,16 @@ import EntropyGames
 #print axioms EntropyGames.matrixUpperRows
 #print axioms EntropyGames.matrixLowerRows
 #print axioms EntropyGames.upperEdgeBound
+
+#print axioms EntropyGames.shortestPathNodup
+#print axioms EntropyGames.shortPath
+#print axioms EntropyGames.quiverPathPotential
+#print axioms EntropyGames.quiverReachablePotential
+#print axioms EntropyGames.reachable_refl
+#print axioms EntropyGames.reachable_step
+#print axioms EntropyGames.reachable_mono
+#print axioms EntropyGames.reachablePotential
+#print axioms EntropyGames.mem_reachSet
+#print axioms EntropyGames.reachSet_nonempty
+#print axioms EntropyGames.reachSet_closed
+#print axioms EntropyGames.reachSet_mono
