@@ -27,7 +27,6 @@ theorem pathLower (x : ℕ → ℝ) (c : ℝ) (k : ℕ)
     have := h j hj
     linarith
   have hh' := pathUpper (fun j => -x j) c k hh
-  dsimp at hh'
   linarith
 
 theorem lowerRowMargin (x δ : ℝ) (hx : 0 ≤ x)
