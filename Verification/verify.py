@@ -25,7 +25,8 @@ def run(args, name):
 run(["lake", "build"], "build.log")
 audit = run(["lake", "env", "lean", "CoreAudit.lean"], "axioms.log")
 expected = ["upperResidual", "lowerResidual", "separatedLe", "positionalSaddle",
-            "pathUpper", "pathLower", "lowerRowMargin", "diagonalRowIdentity"]
+            "pathUpper", "pathLower", "lowerRowMargin", "diagonalRowIdentity",
+            "greedy_exists", "greedyValueError", "greedyResidualRecovery", "gameSaddleRecovery", "tilted_nonneg", "matrixRowIdentity", "matrixUpperRows", "matrixLowerRows", "upperEdgeBound"]
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 for theorem in expected:
     pattern = r"'EntropyGames\." + theorem + r"' depends on axioms:\s*\[([^\]]*)\]"
@@ -37,4 +38,4 @@ for theorem in expected:
     actual = {part.strip() for part in match.group(1).split(",") if part.strip()}
     if not actual <= allowed:
         sys.exit(f"Unexpected axioms for {theorem}: {actual - allowed}")
-print("All eight listed theorems built and passed the axiom audit.")
+print(f"All {len(expected)} listed theorems built and passed the axiom audit.")

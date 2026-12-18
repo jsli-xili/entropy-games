@@ -35,7 +35,7 @@ We answer this question affirmatively.
 
 Entropy games were introduced by Asarin, Cervelle, Degorre, Dima, Horn and Kozyakin~\cite{ACD} in 2016. The threshold problem was shown to lie in $\mathrm{NP}\cap\mathrm{coNP}$. Akian, Gaubert, Grand-Cl\'ement and Guillaud~\cite{AGGG} developed an operator approach and obtained a polynomial-time algorithm when the number of significant Despot states is fixed. Allamigeon, Gaubert, Katz and Skomra~\cite{AGKS} obtained polynomial-time algorithms for fixed-rank unweighted games and pseudo-polynomial-time algorithms for fixed-rank weighted games. Their 2025 paper still lists the unrestricted complexity question as open. The results of~\cite{AGNT} also give iteration bounds under an irreducibility assumption.
 
-The maximum-norm contraction algorithm of OpenAI~\cite{OAI}, presented by Fearnley~\cite{Fearnley}, allows exponentially small discount gaps with polynomial bit complexity. We invoke Fearnley's Theorem~4.1 as an external result from the December 2026 preprint; the spectral comparison and exact strategy extraction below do not require the proof of that theorem. To apply it to general entropy games, one must recover exact optimal strategies even when the growth rate depends on the initial state. We establish a uniform comparison between the one-sided discounted residual and the spectral radii of reachable strategy submatrices. A diagonal similarity and a reachability argument yield the comparison; integer-matrix eigenvalue separation then makes local greedy choices exact.
+The maximum-norm contraction algorithm of OpenAI~\cite{OAI}, presented by Fearnley~\cite{Fearnley}, allows exponentially small discount gaps with polynomial bit complexity. Its application to general entropy games requires exact strategy recovery even when the growth rate depends on the initial state. We establish a uniform comparison between the one-sided discounted residual and the spectral radii of reachable strategy submatrices. A diagonal similarity and a reachability argument yield the comparison; integer-matrix eigenvalue separation then makes local greedy choices exact.
 
 \begin{theorem}\label{thm:main}
 Finite entropy games with binary-encoded positive integer weights on People's edges, with at least one outgoing edge at every state, admit a deterministic polynomial-bit-time algorithm computing simultaneously optimal positional strategies for both players and the exact growth-rate value at every initial state, represented as a real algebraic number. The algorithm uses one call to the maximum-norm contraction approximation algorithm.
@@ -47,13 +47,27 @@ We use the model of~\cite{AGGG}. A round starts at a state \(i\) of Despot, who 
 \[
  W=\max_{p\in P}\sum_{j\in D}m_{pj} \ge 1.
 \]
-We assume \(D\ne\varnothing\); an empty set of initial states has a vacuous output. The growth-rate payoff is the upper limiting \(k\)-th root of the total weight of length-\(k\) round histories from a specified initial state under the two strategies. Despot minimizes and Tribune maximizes this payoff. Positional strategies choose one successor at each of their respective states. By~\cite[Theorem 10]{AGGG}, both players possess positional strategies optimal simultaneously from all Despot states, even against history-dependent opponents. This also applies to the one-player games obtained by fixing a positional strategy.
+We assume \(D\ne\varnothing\); an empty set of initial states has a vacuous output. For strategies \(\sigma,\tau\), write \(R_i^k(\sigma,\tau)\) for the total weight of the length-\(k\) round histories from \(i\) consistent with these strategies. The growth-rate payoff is
+\[
+ V_i^{\sigma,\tau}=\limsup_{k\to\infty}
+       \bigl(R_i^k(\sigma,\tau)\bigr)^{1/k}.
+\] Despot minimizes and Tribune maximizes this payoff. Positional strategies choose one successor at each of their respective states. By~\cite[Theorem 10]{AGGG}, both players possess positional strategies optimal simultaneously from all Despot states, even against history-dependent opponents. This also applies to the one-player games obtained by fixing a positional strategy.
 
 For fixed positional strategies \(\sigma,\tau\), define the round matrix
 \[
  M^{\sigma,\tau}_{ij}=m_{\tau(\sigma(i)),j}.
 \]
-Its entries are nonnegative integers and its row sums lie in \([1,W]\). The payoff from \(i\), denoted \(V_i^{\sigma,\tau}\), is the spectral radius of the restriction of this matrix to the vertices reachable from \(i\) along positive entries. Equivalently, it is the largest Perron root of a reachable strongly connected component; see~\cite[Section 7.4]{AGGG}. In particular, \(1\le V_i^{\sigma,\tau}\le W\).
+Its entries are nonnegative integers and its row sums lie in \([1,W]\). For a fixed pair of positional strategies, \(R_i^k=(M^k\one)_i\), where \(M=M^{\sigma,\tau}\). Let \(U\) be the vertices reachable from \(i\) along positive entries, including \(i\). As \(U\) is forward closed, the same identity holds for \(M[U]\). We have
+\begin{equation}\label{eq:payoff}
+ V_i^{\sigma,\tau}=\rho(M[U]).
+\end{equation}
+Indeed, the upper bound follows from the maximum row-sum norm and Gelfand's formula. For the lower bound, choose a strongly connected component \(C\subseteq U\) with Perron root \(\rho(M[U])\), using the block triangular form associated with the components. The radius is at least one, since \(M[U]\) has row sums at least one. Let \(v>0\) be a right Perron vector of \(M[C]\), normalized so that \(v\le\one\). Some vertex \(j\in C\) is reachable from \(i\) by a path of length \(d\) and positive weight \(w\). For all \(k\ge0\),
+\[
+ (M^{k+d}\one)_i
+ \ge w(M[C]^k\one)_j
+ \ge w\,\rho(M[U])^k v_j .
+\]
+Taking upper limiting roots proves~\eqref{eq:payoff}. In particular, \(1\le V_i^{\sigma,\tau}\le W\).
 
 For \(y\in\R^D\), define the logarithmic dynamic programming operator
 \[
@@ -189,7 +203,12 @@ Apply Lemma~\ref{lem:spectral} to these two matrices. For each initial state \(i
  \qquad
  \log V_i^{\sigma,\widehat\tau}\ge x_i-E.
 \]
-The difference of the two logarithms is at most \(2E<\Delta\). By the separation bound, it cannot be positive. Thus
+Subtracting the second inequality from the first gives
+\[
+ \log V_i^{\widehat\sigma,\tau}
+   -\log V_i^{\sigma,\widehat\tau}\le 2E<\Delta.
+\]
+If this difference were positive, Lemma~\ref{lem:separation} would make it at least \(\Delta\), a contradiction. Thus
 \begin{equation}\label{eq:saddle}
  V_i^{\widehat\sigma,\tau}\le V_i^{\sigma,\widehat\tau}
  \qquad\text{for all positional }\sigma,\tau\text{ and all }i.
@@ -204,7 +223,7 @@ These are the positional saddle inequalities. Positional determinacy for each on
 \subsection{Exact values and complexity}
 Form \(M^{\widehat\sigma,\widehat\tau}\), compute its strongly connected components, and compute their characteristic polynomials and largest nonnegative real roots (a zero block contributes zero). Standard polynomial-time integer polynomial arithmetic and real-root isolation give exact algebraic representations of these roots. For each initial state, select the largest root among its reachable components, using exact algebraic comparison. The same arithmetic permits comparison with any rational threshold. Every step is polynomial in the input bit length, and the contraction solver was called once. This proves Theorem~\ref{thm:main}.
 
-\paragraph{Acknowledgment.} Motivated by the recent maximum-norm contraction algorithm, the author initiated this investigation. ChatGPT assisted in connecting existing mathematical results, developing the proofs, and preparing the manuscript.
+\paragraph{Acknowledgment.} ChatGPT assisted with the mathematical proofs, manuscript preparation, and Lean formalization.
 
 \begin{thebibliography}{9}
 \bibitem{AGGG} M.~Akian, S.~Gaubert, J.~Grand-Cl\'ement, and J.~Guillaud, \href{https://arxiv.org/abs/1904.05151v1}{\emph{The operator approach to entropy games}}, Theory Comput. Syst. 63 (2019), 1089--1130; arXiv:1904.05151v1.
