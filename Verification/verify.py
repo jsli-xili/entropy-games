@@ -8,12 +8,17 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT / "Verification" / "LocalLogs"
 OUT.mkdir(parents=True, exist_ok=True)
-files = [ROOT / "EntropyGames.lean", ROOT / "CoreAudit.lean"]
+files = [ROOT / "EntropyGames.lean", ROOT / "CoreAudit.lean", ROOT / "Verification" / "Specifications.lean"]
 files += sorted((ROOT / "EntropyGames").rglob("*.lean"))
 for path in files:
     source = path.read_text(encoding="utf-8")
     if re.search(r"\b(sorry|admit|sorryAx)\b|(?m:^\s*(axiom|constant)\s)", source):
         sys.exit(f"Forbidden placeholder or axiom in {path}")
+imports = set(re.findall(r"(?m)^import\s+(EntropyGames\.[A-Za-z0-9_.]+)\s*$", (ROOT / "EntropyGames.lean").read_text(encoding="utf-8")))
+modules = {".".join(p.relative_to(ROOT).with_suffix("").parts) for p in (ROOT / "EntropyGames").rglob("*.lean")}
+if imports != modules:
+    sys.exit(f"Root import mismatch: missing={modules - imports}; extra={imports - modules}")
+
 def run(args, name):
     process = subprocess.run(args, cwd=ROOT, text=True, stdout=subprocess.PIPE,
                              stderr=subprocess.STDOUT)
@@ -23,6 +28,7 @@ def run(args, name):
         sys.exit(process.returncode)
     return process.stdout
 run(["lake", "build"], "build.log")
+run(["lake", "env", "lean", "Verification/Specifications.lean"], "specifications.log")
 audit = run(["lake", "env", "lean", "CoreAudit.lean"], "axioms.log")
 expected = ["upperResidual", "lowerResidual", "separatedLe", "positionalSaddle",
             "pathUpper", "pathLower", "lowerRowMargin", "diagonalRowIdentity",
