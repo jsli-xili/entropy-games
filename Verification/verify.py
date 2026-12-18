@@ -36,6 +36,11 @@ expected = ["upperResidual", "lowerResidual", "separatedLe", "positionalSaddle",
             "shortestPathNodup", "shortPath", "quiverPathPotential", "quiverReachablePotential", "reachable_refl", "reachable_step", "reachable_mono", "reachablePotential", "mem_reachSet", "reachSet_nonempty", "reachSet_closed", "reachSet_mono",
             "cutLog_nonneg", "discardedMass", "restrictedLowerRows", "stateRadius_ge_one", "statewiseSpectralUpper", "statewiseSpectralLower",
             "spectral_comparison", "optimal_positional_from_approx"]
+declared = set()
+for path in (ROOT / "EntropyGames").rglob("*.lean"):
+    declared.update(re.findall(r"(?m)^theorem\s+([A-Za-z_][A-Za-z0-9_]*)\b", path.read_text(encoding="utf-8")))
+if declared != set(expected):
+    sys.exit(f"Theorem audit coverage mismatch: missing={declared - set(expected)}; extra={set(expected) - declared}")
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 for theorem in expected:
     pattern = r"'EntropyGames\." + theorem + r"' depends on axioms:\s*\[([^\]]*)\]"
