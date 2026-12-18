@@ -106,7 +106,8 @@ theorem reachablePotential {I : Type*} [Fintype I] {r : I → I → Prop}
     {a b : I} (hp : Reachable r a b) :
     x b ≤ x a + ((Fintype.card I - 1 : ℕ) : ℝ) * c := by
   letI : Quiver I := relationQuiver r
-  exact quiverReachablePotential x c hc (fun a b e => h a b e.down) hp
+  exact @quiverReachablePotential I _ (relationQuiver r) x c hc
+    (fun a b (e : PLift (r a b)) => h a b e.down) a b hp
 
 noncomputable def reachSet {I : Type*} [Fintype I]
     (r : I → I → Prop) (i : I) : Finset I := by
