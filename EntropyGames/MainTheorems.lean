@@ -23,6 +23,7 @@ theorem spectral_comparison {I : Type*} [Fintype I] (laws : RadiusLaws I)
     have hz : ∀ b, M a b = 0 := fun b => Nat.eq_zero_of_le_zero (h b)
     have hrow := (hM a).1
     simp [hz] at hrow
+    linarith
   exact ⟨fun hr i => statewiseSpectralUpper laws M x B W δ hB0 hW hd hd'
       (fun j => (hx j).2) hm hr i,
     fun hr i => statewiseSpectralLower laws M x B W δ hB0 hW hd hd'
