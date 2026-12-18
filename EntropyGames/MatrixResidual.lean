@@ -29,7 +29,8 @@ theorem matrixRowIdentity {I : Type*} [Fintype I] (M : I → I → ℕ)
     mul_pos hj' (Real.exp_pos _)
   have hsum : (M i j : ℝ) * Real.exp ((1 - δ) * x j / δ) ≤
       ∑ a : I, (M i a : ℝ) * Real.exp ((1 - δ) * x a / δ) := by
-    exact Finset.single_le_sum (fun a _ => by positivity) (Finset.mem_univ j)
+    exact Finset.single_le_sum (f := fun a : I => (M i a : ℝ) * Real.exp ((1 - δ) * x a / δ))
+      (fun a _ => by positivity) (Finset.mem_univ j)
   exact diagonalRowIdentity Finset.univ (fun j => (M i j : ℝ))
     x (x i) δ hd (lt_of_lt_of_le hp hsum)
 
