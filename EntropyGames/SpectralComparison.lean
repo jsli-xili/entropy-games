@@ -18,7 +18,7 @@ theorem cutLog_nonneg (W δ : ℝ) (hW : 1 ≤ W)
   apply (le_div_iff₀ hd).mpr
   linarith
 
-theorem discardedMass {I : Type*} [Fintype I] (M : I → I → ℕ)
+theorem discardedMass {I : Type*} [Fintype I] [DecidableEq I] (M : I → I → ℕ)
     (x : I → ℝ) (W δ : ℝ) (hW : 1 ≤ W) (hd : 0 < δ) (hd' : δ ≤ 1 / 4)
     (S : Finset I) (a : I) (hm : (∑ j : I, (M a j : ℝ)) ≤ W)
     (hcut : ∀ b, b ∉ S → 0 < M a b → x b < x a - cutHeight W δ) :
@@ -133,8 +133,11 @@ theorem statewiseSpectralUpper {I : Type*} [Fintype I] (laws : RadiusLaws I)
   let E := spectralError (Fintype.card I) B W δ
   let U := reachSet (fun a b => 0 < M a b) i
   have hn : 1 ≤ n := by
-    exact_mod_cast (Fintype.card_pos_iff.mpr ⟨i⟩ : 0 < Fintype.card I)
+    change (1 : ℝ) ≤ (Fintype.card I : ℝ)
+    have hp : 0 < Fintype.card I := Fintype.card_pos_iff.mpr ⟨i⟩
+    exact_mod_cast (show 1 ≤ Fintype.card I by omega)
   have hcast : ((Fintype.card I - 1 : ℕ) : ℝ) ≤ n := by
+    change ((Fintype.card I - 1 : ℕ) : ℝ) ≤ (Fintype.card I : ℝ)
     exact_mod_cast Nat.sub_le (Fintype.card I) 1
   have hL := cutLog_nonneg W δ hW hd hd'
   have hC : 0 ≤ 2 * δ * (B + 1) := by positivity
@@ -182,8 +185,11 @@ theorem statewiseSpectralLower {I : Type*} [Fintype I] (laws : RadiusLaws I)
   let S := reachSet r i
   let U := reachSet (fun a b => 0 < M a b) i
   have hn : 1 ≤ n := by
-    exact_mod_cast (Fintype.card_pos_iff.mpr ⟨i⟩ : 0 < Fintype.card I)
+    change (1 : ℝ) ≤ (Fintype.card I : ℝ)
+    have hp : 0 < Fintype.card I := Fintype.card_pos_iff.mpr ⟨i⟩
+    exact_mod_cast (show 1 ≤ Fintype.card I by omega)
   have hcast : ((Fintype.card I - 1 : ℕ) : ℝ) ≤ n := by
+    change ((Fintype.card I - 1 : ℕ) : ℝ) ≤ (Fintype.card I : ℝ)
     exact_mod_cast Nat.sub_le (Fintype.card I) 1
   have hL := cutLog_nonneg W δ hW hd hd'
   have hh : 0 ≤ h := by unfold h cutHeight; positivity
