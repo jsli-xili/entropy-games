@@ -31,3 +31,10 @@ import EntropyGames
 #print axioms EntropyGames.reachSet_nonempty
 #print axioms EntropyGames.reachSet_closed
 #print axioms EntropyGames.reachSet_mono
+
+#print axioms EntropyGames.cutLog_nonneg
+#print axioms EntropyGames.discardedMass
+#print axioms EntropyGames.restrictedLowerRows
+#print axioms EntropyGames.stateRadius_ge_one
+#print axioms EntropyGames.statewiseSpectralUpper
+#print axioms EntropyGames.statewiseSpectralLower

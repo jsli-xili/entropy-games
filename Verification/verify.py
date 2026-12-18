@@ -27,7 +27,8 @@ audit = run(["lake", "env", "lean", "CoreAudit.lean"], "axioms.log")
 expected = ["upperResidual", "lowerResidual", "separatedLe", "positionalSaddle",
             "pathUpper", "pathLower", "lowerRowMargin", "diagonalRowIdentity",
             "greedy_exists", "greedyValueError", "greedyResidualRecovery", "gameSaddleRecovery", "tilted_nonneg", "matrixRowIdentity", "matrixUpperRows", "matrixLowerRows", "upperEdgeBound",
-            "shortestPathNodup", "shortPath", "quiverPathPotential", "quiverReachablePotential", "reachable_refl", "reachable_step", "reachable_mono", "reachablePotential", "mem_reachSet", "reachSet_nonempty", "reachSet_closed", "reachSet_mono"]
+            "shortestPathNodup", "shortPath", "quiverPathPotential", "quiverReachablePotential", "reachable_refl", "reachable_step", "reachable_mono", "reachablePotential", "mem_reachSet", "reachSet_nonempty", "reachSet_closed", "reachSet_mono",
+            "cutLog_nonneg", "discardedMass", "restrictedLowerRows", "stateRadius_ge_one", "statewiseSpectralUpper", "statewiseSpectralLower"]
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 for theorem in expected:
     pattern = r"'EntropyGames\." + theorem + r"' depends on axioms:\s*\[([^\]]*)\]"

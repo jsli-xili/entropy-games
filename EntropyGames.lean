@@ -3,3 +3,4 @@ import EntropyGames.StrategyRecovery
 import EntropyGames.GameModel
 import EntropyGames.MatrixResidual
 import EntropyGames.Reachability
+import EntropyGames.SpectralComparison
