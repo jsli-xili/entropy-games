@@ -31,19 +31,19 @@ We answer this question affirmatively.
 
 Entropy games were introduced by Asarin, Cervelle, Degorre, Dima, Horn and Kozyakin~\cite{ACD} in 2016. The threshold problem was shown to lie in $\mathrm{NP}\cap\mathrm{coNP}$. Akian, Gaubert, Grand-Cl\'ement and Guillaud~\cite{AGGG} developed an operator approach and obtained a polynomial-time algorithm when the number of significant Despot states is fixed. Allamigeon, Gaubert, Katz and Skomra~\cite{AGKS} obtained polynomial-time algorithms for fixed-rank unweighted games and pseudo-polynomial-time algorithms for fixed-rank weighted games. Their 2025 paper still lists the unrestricted complexity question as open. The results of~\cite{AGNT} also give iteration bounds under an irreducibility assumption.
 
-The maximum-norm contraction algorithm of OpenAI~\cite{OAI}, presented by Fearnley~\cite{Fearnley}, allows exponentially small discount gaps with polynomial bit complexity. To apply it to general entropy games, one must recover exact optimal strategies even when the growth rate depends on the initial state. We establish a uniform comparison between the one-sided discounted residual and the spectral radii of reachable strategy submatrices. A diagonal similarity and a reachability argument yield the comparison; integer-matrix eigenvalue separation then makes local greedy choices exact.
+The maximum-norm contraction algorithm of OpenAI~\cite{OAI}, presented by Fearnley~\cite{Fearnley}, allows exponentially small discount gaps with polynomial bit complexity. We invoke Fearnley's Theorem~4.1 as an external result from the December 2026 preprint; the spectral comparison and exact strategy extraction below do not require the proof of that theorem. To apply it to general entropy games, one must recover exact optimal strategies even when the growth rate depends on the initial state. We establish a uniform comparison between the one-sided discounted residual and the spectral radii of reachable strategy submatrices. A diagonal similarity and a reachability argument yield the comparison; integer-matrix eigenvalue separation then makes local greedy choices exact.
 
 \begin{theorem}\label{thm:main}
 Finite entropy games with binary-encoded positive integer weights on People's edges, with at least one outgoing edge at every state, admit a deterministic polynomial-bit-time algorithm computing simultaneously optimal positional strategies for both players and the exact growth-rate value at every initial state, represented as a real algebraic number. The algorithm uses one call to the maximum-norm contraction approximation algorithm.
 \end{theorem}
-In particular, the threshold decision problem for general entropy games belongs to~\(\mathrm P\). The result also covers rational weights: clearing denominators by a common positive integer of polynomial bit length scales all growth rates by that integer without changing optimal strategies. In the original model with a free initial state, the value is the maximum of the initial-state values~\cite[Proposition 11]{AGGG}.
+In particular, the threshold decision problem for general entropy games belongs to~\(\mathrm P\). The result also covers rational weights: take the product \(K\) of the positive denominators of the input weights. Its bit length is at most the sum of their bit lengths. Multiplying every weight by \(K\) multiplies the weight of each length-\(k\) round history by \(K^k\), and therefore multiplies every growth-rate payoff by \(K\), without changing optimal strategies. Divide the resulting algebraic values by \(K\). In the original model with a free initial state, the value is the maximum of the initial-state values~\cite[Proposition 11]{AGGG}.
 
 \section{Entropy games and discounted operators}
 We use the model of~\cite{AGGG}. A round starts at a state \(i\) of Despot, who selects a successor \(t\) of Tribune; Tribune selects a successor \(p\) of People, and People branches to the next Despot state \(j\) with multiplicity \(m_{pj}\). Write \(D,T,P\) for the three state sets, and \(N(a)\) for the successors of \(a\). The multiplicities are nonnegative integers, positive on edges. All successor sets are nonempty. Put \(n=|D|\) and
 \[
  W=\max_{p\in P}\sum_{j\in D}m_{pj} \ge 1.
 \]
-The growth-rate payoff is the upper limiting \(k\)-th root of the total weight of length-\(k\) round histories from a specified initial state under the two strategies. Despot minimizes and Tribune maximizes this payoff. Positional strategies choose one successor at each of their respective states. By~\cite[Theorem 10]{AGGG}, both players possess positional strategies optimal simultaneously from all Despot states, even against history-dependent opponents. This also applies to the one-player games obtained by fixing a positional strategy.
+We assume \(D\ne\varnothing\); an empty set of initial states has a vacuous output. The growth-rate payoff is the upper limiting \(k\)-th root of the total weight of length-\(k\) round histories from a specified initial state under the two strategies. Despot minimizes and Tribune maximizes this payoff. Positional strategies choose one successor at each of their respective states. By~\cite[Theorem 10]{AGGG}, both players possess positional strategies optimal simultaneously from all Despot states, even against history-dependent opponents. This also applies to the one-player games obtained by fixing a positional strategy.
 
 For fixed positional strategies \(\sigma,\tau\), define the round matrix
 \[
@@ -123,7 +123,22 @@ This completes the proof.
 
 \section{Exact strategies from a single approximate fixed point}
 \subsection{Choice of discount and oracle precision}
-By the integer-matrix root separation bound in~\cite[Corollary 29]{AGGG}, there is an explicitly computable positive rational \(\Delta\le1\) such that any two distinct numbers \(\log V_i^{\sigma,\tau}\) and \(\log V_i^{\sigma',\tau'}\) differ by at least \(\Delta\), uniformly in the initial state and the policies. Indeed, the characteristic polynomials have degree at most \(n\) and coefficient bit lengths polynomial in \(n+\log W\); dividing the separation bound for their positive roots by \(W\) gives a bound for their logarithms. In particular, one may take \(\Delta=\eta_{\mathrm{sep}}(n,W)/W\), using the explicit rational bound in that corollary. Its bit length is polynomial in the input length.
+We give a self-contained separation estimate (see also the separation bounds in~\cite{AGGG,AGKS}).
+\begin{lemma}\label{lem:separation}
+Let \(A_1,A_2\) be nonnegative integer matrices of orders at most \(n\), with row sums at most \(W\ge1\). If \(a,b\in[1,W]\) are distinct real eigenvalues of these matrices, respectively, then
+\[
+ |\log a-\log b|\ge \Delta:=\frac{(2W)^{-2n^2}}{W}.
+\]
+\end{lemma}
+\begin{proof}
+Let \(p\) be the monic square-free part over \(\mathbb Q\) of the product of their characteristic polynomials. By Gauss's lemma, \(p\in\mathbb Z[X]\). Its degree \(m\) is at most \(2n\), and every complex root lies in the closed disk of radius \(W\), by the maximum row-sum norm bound. The discriminant of \(p\) is a nonzero integer. Taking absolute values in its product formula and singling out the pair \(a,b\) gives
+\[
+ 1\le|\operatorname{disc}(p)|
+ \le |a-b|^2(2W)^{m(m-1)-2}.
+\]
+Thus \(|a-b|\ge(2W)^{-2n^2}\). The mean-value theorem for the logarithm on \([1,W]\) proves the stated inequality.
+\end{proof}
+Each statewise payoff is an eigenvalue of a reachable principal submatrix of its strategy matrix and belongs to \([1,W]\). Lemma~\ref{lem:separation} therefore applies uniformly to all states and policy pairs. The rational number \(\Delta\) has bit length \(O(n^2\log(2W))\).
 
 Choose a dyadic \(\delta\in(0,1/4]\) satisfying \(2E<\Delta\). Such a choice can be made using polynomially many bits and polynomial time. For example, take \(B=1+\lceil\log_2 W\rceil\), and try \(\delta=2^{-k}\), starting at \(k=2\), until
 \[
@@ -135,12 +150,12 @@ Apply the maximum-norm contraction algorithm~\cite[Theorem 4.1]{Fearnley} to the
 \[
  \|G_\delta(x)-x\|_\infty\le\delta^2/2.
 \]
-The required oracle precision and the logarithm of the inverse contraction gap are polynomially bounded. For oracle evaluation in the bit model, write the logarithmic sum for a People state as
+The required oracle precision and the logarithm of the inverse contraction gap are polynomially bounded. More explicitly, Section~4 of~\cite{Fearnley} uses a dyadic mesh \(2^{-k}\le (1-\lambda)\varepsilon/16\) with \(\lambda=\gamma\) and \(\varepsilon=\delta^2/(2B)\). Hence its mesh and precision parameter require polynomially many bits. The finite-precision evaluator described below can be uniformly compiled into a Boolean circuit of polynomial size for those input lengths, as required by that reduction. For oracle evaluation in the bit model, write the logarithmic sum for a People state as
 \[
  \log\sum_j m_{pj}e^{y_j}=a+\log\sum_j m_{pj}e^{y_j-a},
  \qquad a=\max_{j:m_{pj}>0}y_j.
 \]
-Here \(y=\gamma x/\delta\) is rational with polynomial bit length at the rational query points. The inner sum is in \([1,W]\). To evaluate it to \(2^{-q}\) absolute accuracy, terms with sufficiently negative exponents (of magnitude larger than \(O(q+\log(nW))\)) can be discarded, while the remaining exponentials and the logarithm can be approximated by standard rational numerical algorithms in polynomial bit time. Minima and maxima do not increase the absolute error.
+Here \(y=\gamma x/\delta\) is rational with polynomial bit length at the rational query points. The inner sum is in \([1,W]\). For an explicit precision budget, let \(q\ge1\) and put \(H=q+\lceil\log_2 W\rceil+4\). Discard exponents less than \(-H\). Their total weighted contribution is at most \(We^{-H}\le 2^{-q-4}\). Approximate each retained exponential to absolute accuracy \(2^{-q-4}/W\); their weighted errors sum to at most \(2^{-q-4}\). Clipping the resulting rational sum to \([1,W]\) does not increase its error. The logarithm is \(1\)-Lipschitz on this interval, and can itself be evaluated to accuracy \(2^{-q-2}\) in polynomial bit time. For the exponential evaluations, the arguments lie in \([-H,0]\), of magnitude polynomial in the input and target precision. Standard Taylor or argument-reduction algorithms for elementary functions therefore use polynomial bit time. Adding the rational \(a\), applying the rational rescaling, and computing finite minima and maxima preserve the required error bound. In particular, one can produce dyadic outputs of the requested precision by reserving an additional constant number of bits for rounding.
 
 \subsection{Recovery of optimal strategies}
 For each \(p\in P\), approximate
@@ -175,7 +190,12 @@ The difference of the two logarithms is at most \(2E<\Delta\). By the separation
  V_i^{\widehat\sigma,\tau}\le V_i^{\sigma,\widehat\tau}
  \qquad\text{for all positional }\sigma,\tau\text{ and all }i.
 \end{equation}
-Taking \(\sigma=\widehat\sigma\) and \(\tau=\widehat\tau\) in turn shows the saddle inequalities. Positional determinacy for each one-player restriction extends them to arbitrary opponents, so both computed strategies are optimal simultaneously at all initial states.
+Taking first \(\sigma=\widehat\sigma\) and then \(\tau=\widehat\tau\) in~\eqref{eq:saddle} yields
+\[
+ V_i^{\widehat\sigma,\tau}\le V_i^{\widehat\sigma,\widehat\tau}
+ \le V_i^{\sigma,\widehat\tau}.
+\]
+These are the positional saddle inequalities. Positional determinacy for each one-player restriction extends them to arbitrary opponents, so both computed strategies are optimal simultaneously at all initial states.
 
 \subsection{Exact values and complexity}
 Form \(M^{\widehat\sigma,\widehat\tau}\), compute its strongly connected components, and compute their characteristic polynomials and largest nonnegative real roots (a zero block contributes zero). Standard polynomial-time integer polynomial arithmetic and real-root isolation give exact algebraic representations of these roots. For each initial state, select the largest root among its reachable components, using exact algebraic comparison. The same arithmetic permits comparison with any rational threshold. Every step is polynomial in the input bit length, and the contraction solver was called once. This proves Theorem~\ref{thm:main}.
