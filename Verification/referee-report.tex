@@ -1,0 +1,45 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,hyperref}
+\title{Internal Referee Report: Entropy Games in Polynomial Time}
+\date{18 December 2026}
+\begin{document}
+\maketitle
+\noindent\textbf{Status.} AI-assisted internal self-review of the revised TeX manuscript, not independent peer review. Recommendation: revision and verification before archival release. No fatal flaw was identified in the original reduction on this pass; this is not a certification of correctness.
+
+\section{Main claim and dependencies}
+The manuscript reduces general finite entropy games without dead ends to one finite-precision maximum-norm contraction solve. The required external inputs are positional determinacy (including one-player restrictions), the finite-precision contraction theorem of Fearnley (arXiv:2612.02217v1, Theorem 4.1), and standard nonnegative-matrix and exact algebraic computation results. The contraction theorem is a recent preprint and its full proof has not been independently checked in this review. Its Section 4 interface was checked against the accessible text: a circuit evaluating rational inputs to prescribed precision, a rational contraction factor, and an approximate fixed point measured by residual. The original source PDF could not be retrieved directly. The manuscript's conclusion is contingent on the validity of the cited external theorem, as for any reduction to a previously stated theorem.
+
+\section{Proof audit}
+\paragraph{Model and norm.}
+The integer-weight model gives all row sums in $[1,W]$. Monotonicity and additive homogeneity imply maximum-norm nonexpansiveness by sandwiching two input vectors between coordinatewise shifts. Discount and rescaling give the required contraction of the closed cube. Rational scaling is uniform across rounds and has polynomial encoding length.
+
+\paragraph{Diagonal identity.}
+For $Q_{jj}=\exp(\gamma x_j/\delta)$, the row sum of $Q^{-1}MQ$ equals $\exp((G_\delta^M(x)-\gamma x)/\delta)$ coordinatewise. Since $\gamma=1-\delta$, the claimed residual identity is exact. The similarity also restricts to every principal submatrix.
+
+\paragraph{Upper spectral estimate.}
+Positive integer entries are at least one, so the upper row-sum bound controls the increase along each edge by $2\delta(B+1)$. A shortest path to each reachable vertex is simple and has length at most $n-1$. The original reachable set is nonempty and forward closed. Apply the maximum row-sum bound to its principal submatrix.
+
+\paragraph{Lower spectral estimate.}
+On an edge discarded for a decrease larger than $h$, the similarity factor is at most $\exp(-\gamma h/\delta)$. The entire discarded outgoing mass is at most $W\exp(-\gamma h/\delta)\le\delta/4$. The retained reachable set is nonempty. The minimum row-sum estimate follows from $x_a\ge0$ and $\exp(-\delta)-\exp(-2\delta)\ge\delta/4$ for $0<\delta\le1/4$. A simple retained path bounds the loss of $x$ by $(n-1)h$. Monotonicity under nonnegative principal submatrix inclusion gives the desired bound for the original reachable matrix. No irreducibility premise is used.
+
+\paragraph{Separation and discount.}
+The revised manuscript replaces the external separation constant with a self-contained discriminant estimate. The square-free monic part of the product of two integer characteristic polynomials is integral by Gauss's lemma. Its degree is at most $2n$, every root has modulus at most $W$, and its nonzero discriminant has absolute value at least one. Isolating one pair of distinct roots gives the weaker but adequate gap $(2W)^{-2n^2}$. The logarithm loses at most a factor $W$ by the mean-value theorem. The resulting rational $\Delta$ has polynomial bit length. The dyadic search terminates after polynomially many iterations because $k2^{-k}$ decays exponentially.
+
+\paragraph{Finite precision.}
+The revised text explicitly supplies the contraction solver's mesh and circuit interface. Subtracting the largest exponent leaves a rational sum of exponential terms bounded between one and $W$. Truncation below a polynomial-size negative threshold and weighted absolute error budgeting avoid exponential-length intermediate values. The logarithm is Lipschitz on the clipped interval. The evaluation algorithm is uniform and polynomial in bounded input and precision lengths.
+
+\paragraph{Greedy policy extraction.}
+Each approximate action score has error at most $\delta^2/4$. Replacing minima and maxima changes their values by no more than that amount; selecting an approximate optimizer and evaluating its true score costs at most another $\delta^2/4$. Together with the $\delta^2/2$ residual this yields the one-sided matrix inequalities. The spectral estimates put the upper and lower policy payoffs within $2E$ of one another in the required direction. If they were ordered incorrectly their gap would be at least $\Delta$, contradicting $2E<\Delta$. Choosing the two computed policies in turn yields both saddle inequalities. The extension to history-dependent opponents invokes the one-player cases of positional determinacy; it is not asserted from the matrix argument alone.
+
+\paragraph{Exact output.}
+SCC decomposition and integer characteristic polynomials identify the statewise Perron roots. Real-root isolation and algebraic comparison run in polynomial bit complexity for polynomial degree and coefficient length. The output is a polynomial-sized list of exact algebraic representations and finite policies, not transcendental logarithms.
+
+\section{Remaining release gates}
+\begin{enumerate}
+\item Obtain an independent check of the external contraction theorem, or explicitly maintain its status as a cited preprint dependency. The entire theorem is not independently re-proved here.
+\item Build the revised source, inspect the resulting PDF and synchronize the checked-in PDF. The main branch is deliberately preserved during review.
+\item Conduct an independent novelty review, including the relationship to the 2022/2025 separation-based work. Searches on 18 December found the known restricted algorithms and the MFCS 2023 question; they do not prove absence of concurrent work.
+\item Formalize the original spectral comparison and saddle recovery; audit exact statement correspondence, permitted axioms, and the dependency boundary. Do not equate formalized sublemmas with a formalized polynomial-time algorithm.
+\item Reassess the manuscript after all checks; do not claim independent referee acceptance or absolute correctness.
+\end{enumerate}
+\end{document}
