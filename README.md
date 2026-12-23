@@ -4,7 +4,7 @@
 
 **Jiashuo Li and Haoran Xu**
 
-[Paper (PDF)](paper/entropy-games.pdf) · [LaTeX source](paper/entropy-games.tex) · [SIAM LaTeX macros](https://epubs.siam.org/journal-authors) · [Lean theorems](MainResults.lean)
+[Paper (PDF)](paper/entropy-games.pdf) · [LaTeX source](paper/entropy-games.tex) · [SIAM LaTeX macros](https://epubs.siam.org/journal-authors)
 
 We resolve the polynomial-time solvability problem for general entropy games with full observation, still open at ICALP 2022 and MFCS 2023. Under blind observation, strict comparison of the growth rate is undecidable, confirming Asarin et al.'s 2015 conjecture on imperfect information.
 
@@ -25,7 +25,7 @@ Both blind hardness results hold with two actions and unit weights: every state-
 
 All four results are formalized in Lean 4 using Mathlib. The formalization includes the contraction solver, a finite-alphabet Turing machine with polynomial time and space bounds for full observation, and primitive recursive many-one reductions for the hardness results. Some intermediate results use alternative proofs.
 
-Use `import MainResults` to access the four statements in the `Zenodo` namespace.
+The [main theorem interface](MainResults.lean) exposes the four statements in the `Zenodo` namespace. Use `import MainResults` to access them.
 
 [Mathematical definitions](Lean/EntropyGames/) · [Specifications](Verification/Specifications.lean) · [Axiom audit](CoreAudit.lean)
 
