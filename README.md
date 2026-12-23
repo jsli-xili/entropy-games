@@ -17,7 +17,7 @@ Let $H_i(k)$ be the value after $k$ rounds from state $i$, and let $r_i$ be its 
 | Theorem 1.1 | Exact growth order $\Theta(k^{d_i}r_i^k)$ and a pair of optimal positional strategies in deterministic polynomial bit time. | [`exact_growth`](Lean/Statements/ExactGrowth.lean#L10) |
 | Theorem 1.2 | The blind growth rate is computably approximable; deciding whether $r_i>2$ is $\Sigma^0_1$-complete. | [`strict_rate`](Lean/Statements/StrictRate.lean#L11) |
 | Theorem 1.3 | Deciding whether $H_i(k)=O(2^k)$ under blind observation is $\Sigma^0_2$-complete, even when every stream has rate $2$ and every eventually periodic stream has bounded normalized counts. | [`critical_boundedness`](Lean/Statements/CriticalBound.lean#L11) |
-| Corollary 6.1 | Uniform boundedness of matrix products is $\Sigma^0_2$-complete even for a pair of matrices with entries in $\{0,1/2\}$ whose nonempty products are all power bounded with spectral radius $1$. | [`matrix_products`](Lean/Statements/MatrixProducts.lean#L9) |
+| Corollary 6.1 | Uniform boundedness of matrix products is $\Sigma^0_2$-complete even for a pair of matrices with entries either $0$ or $1/2$, such that every nonempty product is power bounded and has spectral radius $1$. | [`matrix_products`](Lean/Statements/MatrixProducts.lean#L9) |
 
 Both blind hardness results hold with two actions and unit weights: every state-action pair has two distinct successors except one with three. The hard instances in Theorem 1.3 have growth order $\Theta(k2^k)$ under full observation.
 
