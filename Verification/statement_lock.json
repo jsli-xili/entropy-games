@@ -1,0 +1,22 @@
+{
+  "Zenodo.exact_growth": {
+    "file": "Lean/Statements/ExactGrowth.lean",
+    "paper": "1.1",
+    "sha256_lf": "b943ee256a513ef6b3b5478ba2a9b08f991648b207b3cd18d2ec1ae9cce5f956"
+  },
+  "Zenodo.strict_rate": {
+    "file": "Lean/Statements/StrictRate.lean",
+    "paper": "1.2",
+    "sha256_lf": "9124a6e749aed7a89e1227b50384f7c660d95a52276a14519a1116f910991510"
+  },
+  "Zenodo.critical_boundedness": {
+    "file": "Lean/Statements/CriticalBound.lean",
+    "paper": "1.3",
+    "sha256_lf": "f6db5e1dbd9911ad2241ccdd4f7f4644970509df156b4adceeb5f6fbf27ddcdd"
+  },
+  "Zenodo.matrix_products": {
+    "file": "Lean/Statements/MatrixProducts.lean",
+    "paper": "6.1",
+    "sha256_lf": "58e4f89e3f5b755c1f58d742641b1d8e8eb94c8a803fd5beffce114e2e3e819a"
+  }
+}

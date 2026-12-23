@@ -1,0 +1,1499 @@
+% Compile with the SIAM standard class (see the repository README).
+% Run pdfLaTeX three times in a clean directory or use latexmk -pdf.
+% The bibliography and TikZ drawing are included in this file.
+\documentclass[onealgnum,hidelinks]{siamart251216}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\setlength{\emergencystretch}{2em}
+
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\lexle}{\preceq_{\mathrm{lex}}}
+\newcommand{\lexgt}{\succ_{\mathrm{lex}}}
+\newcommand{\res}{\mathcal{R}}
+\newcommand{\norm}[1]{\lVert #1\rVert_\infty}
+\newcommand{\Full}{H^{\mathrm{full}}}
+\newcommand{\Blind}{H^{\mathrm{blind}}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+
+\title{Growth in Entropy Games:\\Polynomial Time and Undecidability}
+% The two authors share the first footnote. The following notes give
+% the affiliation and contact details of each author separately.
+\newcommand{\equalfirst}{\thanks{Both authors contributed equally to this work and share first authorship.}\kern.55em}
+\newcommand{\equalsecond}{\footnotemark[1]\kern.55em}
+\author{Jiashuo Li\equalfirst\thanks{Zhengzhou University of Light Industry
+  (\email{542413340519@zzuli.edu.cn}).\protect\\
+  \hspace*{1.8em}\href{https://orcid.org/0009-0003-9197-4790}{ORCID 0009-0003-9197-4790}.}
+\and Haoran Xu\equalsecond\thanks{Henan Polytechnic University
+  (\email{362422020120@home.hpu.edu.cn}).\protect\\
+  \hspace*{1.8em}\href{https://orcid.org/0009-0002-5645-467X}{ORCID 0009-0002-5645-467X}.}}
+\headers{Growth in Entropy Games}{Jiashuo Li and Haoran Xu}
+\hypersetup{pdftitle={Growth in Entropy Games: Polynomial Time and Undecidability},
+  pdfauthor={Jiashuo Li and Haoran Xu},
+  pdfsubject={Growth rates, positional strategies and decidability in entropy games},
+  pdfkeywords={entropy games, spectral radius, probabilistic automata, partial observation}}
+
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We resolve the polynomial-time solvability problem for general
+entropy games with full observation, still open at ICALP~2022
+and MFCS~2023.
+Our deterministic algorithm computes the exact growth order
+$\Theta(k^d r^k)$ and a pair of optimal positional strategies.
+For a single blind maximizer, we prove that testing whether the
+growth rate exceeds $2$ is $\Sigma^0_1$-complete, confirming Asarin
+et al.'s 2015 conjecture on imperfect information.
+The rate itself is computably approximable.
+Deciding whether the $k$-round value is $O(2^k)$ is $\Sigma^0_2$-complete
+even when every infinite action sequence has rate $2$ and every
+eventually periodic one has $k$-round weight $O(2^k)$.
+Both hardness results hold with two actions and unit weights:
+every state-action pair has two successors except one with three.
+All main results, including the machine-level complexity bounds and
+the hardness reductions, are formalized in Lean~4.
+\end{abstract}
+
+\begin{keywords}
+entropy games, polynomial-time algorithms, maximum-norm contractions,
+spectral radius, blind observation
+\end{keywords}
+
+\begin{MSCcodes}
+91A15, 68Q25, 15B48
+\end{MSCcodes}
+
+\section{Introduction}\label{sec:intro}
+
+In entropy games, two players control the exponential growth rate of
+the total weight of histories. Asarin et al.~\cite{asarin} introduced
+the model in 2015 and placed the threshold problem in
+$\mathrm{NP}\cap\mathrm{coNP}$ (STACS~2016).
+Whether general entropy games with full observation can be solved in
+polynomial time remained open at ICALP~2022~\cite[p.~110:2]{agks22}
+and MFCS~2023~\cite[p.~10:4]{mfcs}, and in the 2025 journal
+version~\cite{agks}. We resolve this problem.
+
+Asarin et al.~\cite{asarin} also conjectured noncomputability of analysis
+under imperfect information. We prove that strict threshold comparison
+is undecidable for one blind maximizer, though its rate is computably approximable. Write $H_i(k)$ for the $k$-round value from state $i$ and
+$r_i$ for its exponential rate. Our main results are as follows:
+\[
+\begin{aligned}
+\text{Full observation:}\quad
+ &\Theta(k^{d_i}r_i^k)\text{ in deterministic polynomial time},\\
+\text{Blind rate comparison:}\quad
+ &\text{deciding }r_i>2\text{ is }\Sigma^0_1\text{-complete},\\
+\text{Blind boundedness:}\quad
+ &\text{deciding }H_i(k)=O(2^k)\text{ is }\Sigma^0_2\text{-complete}.
+\end{aligned}
+\]
+The full-observation algorithm also computes a pair of optimal positional
+strategies. The blind boundedness result holds even when every infinite
+action sequence has growth rate $2$ and every eventually periodic one
+has $k$-round weight $O(2^k)$. Both blind hardness results hold with
+two actions and unit weights.
+
+\subsection{Model and notation}\label{sec:model}
+
+\emph{Full observation.}
+Following Akian et al.~\cite{operator}, fix a starting state.
+The arena has three finite sets of states: Despot, Tribune and People.
+Let $n\ge1$ be the number of Despot states.
+Write $N(v)$ for the nonempty set of successors of a state $v$.
+A round begins at a Despot state $i$. Despot chooses $t\in N(i)$ and
+Tribune chooses $p\in N(t)$. People then branches to every $j\in N(p)$
+with weight $m_{pj}$. Edge weights are positive rationals in binary
+notation. We set $m_{pj}=0$ for absent edges.
+
+Despot minimizes and Tribune maximizes. Both use pure strategies and
+observe the history on their branch. For a strategy pair $(\sigma,\tau)$,
+let $R_i^k(\sigma,\tau)$ be the sum of the weights of all histories of
+$k$ rounds starting from $i$. Each history is weighted by the product of its branching weights; histories
+merging at a state are counted separately. The infinite-horizon payoff is
+\[
+ V_i(\sigma,\tau)=\limsup_{k\to\infty}
+                  \bigl(R_i^k(\sigma,\tau)\bigr)^{1/k}.
+\]
+At a fixed horizon the continuations on distinct branches can be
+chosen independently. Backward induction therefore gives the value
+$\Full(0)=\one$ and
+\begin{equation}\label{eq:dp}
+ \Full_i(k+1)=
+ \min_{t\in N(i)}\max_{p\in N(t)}
+ \sum_{j=1}^n m_{pj}\Full_j(k).
+\end{equation}
+A positional strategy chooses a successor as a function of the current
+state alone. A positional pair has round matrix
+$M^{\sigma,\tau}_{ij}=m_{\tau(\sigma(i)),j}$, so that
+$R^k(\sigma,\tau)=(M^{\sigma,\tau})^k\one$.
+
+\emph{Blind observation.}
+Now suppose Despot has no choice and Tribune has a common finite action
+set $\mathcal A$. Each action $a$ determines a nonnegative rational matrix
+$B_a$ with no zero row. The entry $(B_a)_{ij}$ is the weight of the
+transition from $i$ to $j$ under $a$. For each source $i$, use one Tribune
+state $t_i$ and, for each action $a$, one People state $p_{i,a}$ with row
+$(B_a)_{i,\cdot}$. Full observation changes only the information at $t_i$.
+
+The blind maximizer knows the initial state, time and past actions but sees
+neither the current state nor the branch count. It must play the same
+action on all histories at a given round. For a word $w=w_1\cdots w_k$
+put $B_w=B_{w_1}\cdots B_{w_k}$. Then
+\[
+ \Blind_i(k)=\max_{w\in\mathcal A^k}(B_w\one)_i .
+\]
+A stream is an infinite word over $\mathcal A$. Its upper growth rate
+from $i$ is the limit superior of the $k$th roots of the row sums for
+its length-$k$ prefixes.
+
+We use computable many-one reductions. For decidable $R$, the
+$\Sigma^0_1$ and $\Sigma^0_2$ predicates have forms $\exists m\,R(x,m)$
+and $\exists m\,\forall n\,R(x,m,n)$, respectively. The complements of $\Sigma^0_2$
+predicates form $\Pi^0_2$.
+
+\subsection{Main results}\label{sec:results}
+
+\begin{theorem}[Exact growth in polynomial time]\label{thm:full}
+For a finite arena with binary rational weights there is a deterministic
+algorithm, polynomial in the input bit length,
+that computes a positional pair $(\widehat\sigma,\widehat\tau)$ and, for
+each state $i$, a positive real algebraic number $r_i$ (an integer
+polynomial and a rational isolating interval) and an integer
+$d_i\in\{0,\ldots,n-1\}$. There are constants $0<c\le C<\infty$ such that
+for every $i$, every $k\ge1$ and all history-dependent opponents
+$\sigma,\tau$,
+\begin{equation}\label{eq:main}
+ R_i^k(\widehat\sigma,\tau)\le C k^{d_i}r_i^k,
+ \qquad
+ R_i^k(\sigma,\widehat\tau)\ge c k^{d_i}r_i^k .
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Strict rate comparison]\label{thm:strict}
+For a blind maximizer the exponential rate
+$\lim_{k\to\infty}\Blind_i(k)^{1/k}$ exists and can be approximated
+to any prescribed positive rational accuracy. Deciding whether this
+rate exceeds $2$ is $\Sigma^0_1$-complete. The rate exceeds $2$ if
+and only if some stream has upper growth rate greater than $2$. Hardness holds with two actions and unit
+weights when exactly one state-action pair has three distinct successors
+and every other pair has two.
+\end{theorem}
+
+\begin{theorem}[Boundedness at the critical rate]\label{thm:bounded}
+For a blind maximizer, deciding whether the normalized values
+$2^{-k}\Blind_i(k)$ are bounded over all $k\ge1$ is
+$\Sigma^0_2$-complete. Hardness holds on unweighted two-action arenas
+satisfying all of the following conditions at the designated start.
+\begin{enumerate}
+\renewcommand{\labelenumi}{\textup{(\roman{enumi})}}
+\item Every stream has growth rate $2$.
+\item For each eventually periodic stream the normalized counts are bounded,
+with a bound that may depend on the stream.
+\item Under full observation on the same arena, $\Full_i(k)=\Theta(k2^k)$.
+\item Exactly one state-action pair has three distinct successors.
+All other pairs have two.
+\end{enumerate}
+\end{theorem}
+
+By Theorem~\ref{thm:full}, $\Full_i(k)=\Theta(k^{d_i}r_i^k)$.
+Taking $k$th roots in~\eqref{eq:main} shows that $r_i$ is the
+infinite-horizon value and the pair is optimal from every initial state.
+For positive rational $b$, the sequence $b^{-k}\Full_i(k)$ is bounded
+exactly when $r_i<b$ or $(r_i,d_i)=(b,0)$. Thus both strict rate
+comparison and normalized boundedness are in $\mathrm P$.
+
+\begin{samepage}
+The degree in Theorem~\ref{thm:full} can distinguish strategies with
+the same rate. Suppose the minimizer chooses the first row of $A$ or $B$ and the second row is fixed:
+\[
+ A=\begin{pmatrix}2&0\\0&2\end{pmatrix},
+ \qquad
+ B=\begin{pmatrix}2&1\\0&2\end{pmatrix}.
+\]
+From state one, always choosing $A$ gives weight $2^k$, while
+$B$ gives $2^k+k2^{k-1}$. Both attain the optimal rate $2$, but $A$ gives
+the smaller growth order.
+\end{samepage}
+
+The original model of Asarin et al.~\cite{asarin} permits branching
+after either player's move. Simulate each original round by two rounds,
+forcing Tribune at the original Despot states and Despot at the
+intermediate Despot states representing the original Tribune states. The arena
+has polynomial size, and its $2k$-round history counts match the
+$k$-round counts of the original game. Summing over the original
+Despot states $D$, the original game's rate is $\max_{i\in D} r_i^2$.
+
+The membership bounds hold for all blind arenas.
+The reductions in Section~\ref{sec:reduction} realize the stated
+restrictions and also work when summing over initial states.
+
+Theorems~\ref{thm:full}--\ref{thm:bounded} and Corollary~\ref{cor:matrix-bounded}
+are formalized in Lean~4~\cite{demoura2021} using \mbox{Mathlib~\cite{mathlib2020}}.
+The formalization includes the contraction solver and gives a
+finite-alphabet Turing machine with polynomial time and space bounds
+for full observation. The hardness proofs yield primitive recursive
+many-one reductions. Some intermediate results use alternative proofs. The Lean source code
+and verification scripts are available at
+\url{https://github.com/jsli-xili/entropy-games}.
+
+\subsection{Proof overview}\label{sec:overview}
+
+\emph{Full observation.}
+Asarin et al.~\cite{asarin} established positional optimality.
+Akian et al.~\cite{operator} proved positional Blackwell optimality
+and obtained polynomial time for a bounded number of minimizing
+states with choices. Allamigeon et al.~\cite[Corollary~32]{agks22}
+obtained polynomial time for unweighted games of fixed rank and
+pseudopolynomial time for integer weights at fixed rank.
+Our algorithm needs neither restriction.
+
+For a fixed positional pair, the history weights are row sums of powers
+of a single matrix. The largest spectral radius among strongly connected
+components reachable from $i$ gives $r_i$. If $m$ is the largest number
+of components of this radius on a path in the component graph from $i$,
+then $d_i=m-1$~\cite{friedland}. The difficulty is to compare these growth
+pairs without enumerating positional strategies.
+
+We derive a uniform expansion of the discounted fixed point whose first
+two terms give the rate and degree. Using the contraction algorithm of
+\mbox{OpenAI}~\cite[Section~8, Theorem~8]{openai}
+(see also Fearnley~\cite[Theorem~4.1]{fearnley}), we recover both strategies from a
+single approximate fixed point
+(Sections~\ref{sec:spectrum}--\ref{sec:algorithm}).
+Hajiaghayi and Mittal~\cite[Theorem~2.1]{hm} give explicit
+polynomial bounds for the same oracle problem.
+Fixing either player leaves a one-player recursion~\cite{bondarenko,zijm,zijm2}.
+To control history-dependent opponents,
+Section~\ref{sec:histories} converts resolvent poles into polynomial
+comparison sequences that work for all available rows.
+
+\emph{Blind observation.}
+Blondel and Tsitsiklis~\cite{bt} proved undecidability of boundedness
+and of deciding whether the joint spectral radius is at most one
+for a pair of nonnegative rational matrices. Our reductions give
+completeness with two actions, unit weights and one extra edge beyond
+two successors per state-action pair. Returning it to the start permits
+exponential amplification; directing it to an inactive state permits accumulation
+(Figure~\ref{fig:reset}).
+In the latter case each nonempty normalized product on the reachable
+states is power bounded with spectral radius one, yet
+uniform boundedness is $\Sigma^0_2$-complete
+(Corollary~\ref{cor:matrix-bounded}).
+Related work treats big-$O$ comparison~\cite{bigo} and
+boundedness~\cite{copyless} for weighted automata.
+
+\section{Discounted fixed points and growth orders}\label{sec:spectrum}
+
+We need estimates uniform over all round matrices, since the discount
+must be chosen without knowing an optimal positional pair. The estimates
+use only the dimension and a common bound on the row sums.
+Let $Q$ be the product of all input denominators. Multiplying each weight
+by $Q$ multiplies each length-$k$ payoff by $Q^k$. It therefore multiplies
+the exponential rate by $Q$ while preserving the degree and the optimal
+strategies. The bit length of $Q$ is at most the sum of the denominator
+bit lengths. Until we rescale the output we use integer weights and put
+\[
+ W=\max_p\sum_j m_{pj}.
+\]
+
+\subsection{Reachable components and a uniform resolvent estimate}
+
+Let $M$ be a nonnegative integer matrix of order $n$ with row sums in
+$[1,W]$. Its graph has an arc $i\to j$ precisely when $M_{ij}>0$.
+For a strongly connected component $S$, let $\rho(S)$ be the spectral
+radius of the principal submatrix $M[S]$. Write $S_i$ for the component
+of $i$. Contracting the components gives a directed acyclic graph.
+Define
+\begin{align*}
+ r_i&=\max\{\rho(S):S\text{ is reachable from }S_i\},\\
+ p_i&=\max_{\mathcal P\text{ starting at }S_i}
+       \#\{S\in\mathcal P:\rho(S)=r_i\},\qquad d_i=p_i-1 ,
+\end{align*}
+where $\mathcal P$ ranges over paths of components, including the path
+consisting of $S_i$ alone. Each state reaches a cycle of positive integer
+weight, so $1\le r_i\le W$ and $1\le p_i\le n$.
+We write $P_i(M)=(r_i,d_i)$ and compare these pairs lexicographically.
+
+If $M_{ij}>0$ then $r_j\le r_i$. Along any path from $i$ to a component
+of radius $r_i$, every vertex has rate $r_i$.
+The intervening components may themselves have smaller spectral radii.
+This observation motivates the normalized matrix
+\begin{equation}\label{eq:normal}
+ C_{ij}=
+ \begin{cases}
+ M_{ij}/r_i,& r_j=r_i,\\
+ 0,& r_j\ne r_i .
+ \end{cases}
+\end{equation}
+We call a component \emph{critical} if its diagonal block in $C$ has
+spectral radius one. All other diagonal blocks have spectral radius
+strictly smaller than one.
+
+We use the uniform constants
+\[
+ K=(2W)^{12n^3},\qquad
+ \Delta=\frac{(2W)^{-2n^2}}{W}.
+\]
+The constant $K$ bounds all prefactors in the resolvent estimate.
+The gap $\Delta$ will allow us to suppress transitions to states of
+lower rate.
+
+\begin{lemma}[Separation of rates]\label{lem:sep}
+Let $a,b$ be distinct positive component radii of two matrices satisfying
+the preceding bounds, possibly the same matrix. Then
+$|\log a-\log b|\ge\Delta$.
+\end{lemma}
+\begin{proof}
+Both radii lie in $[1,W]$. Let $f$ be the monic square-free part of the
+product of the characteristic polynomials of the two component matrices.
+By Gauss's lemma, $f$ has integer coefficients. Its degree $m$ is at most
+$2n$, and all its complex roots have modulus at most $W$. Isolating the
+pair $a,b$ in the product formula for the discriminant gives
+\[
+ 1\le|\operatorname{disc}(f)|\le |a-b|^2(2W)^{m(m-1)-2}.
+\]
+Thus $|a-b|\ge(2W)^{-2n^2}$. The mean value theorem for the logarithm
+gives the claim.
+\end{proof}
+
+\begin{lemma}[Resolvent estimate]\label{lem:res}
+For $0<s\le1/2$, the matrix $\res_s=(I-(1-s)C)^{-1}$ exists, is
+nonnegative and satisfies
+\begin{equation}\label{eq:res}
+ K^{-1}s^{-p_i}\le(\res_s\one)_i\le K s^{-p_i}
+ \qquad (1\le i\le n).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Order the components topologically. For each diagonal block $D$ of $C$,
+write $\mu=\rho(D)\le1$ and $U_D=(I-(1-s)D)^{-1}$. The Neumann
+series for each $U_D$ and for $\res_s$ converges and is nonnegative.
+
+Suppose $\mu>0$ and let $v$ be a positive right Perron vector of $D$.
+An internal edge $a\to b$ gives $v_b/W\le D_{ab}v_b\le\mu v_a$.
+Hence $\max v/\min v\le W^n$ by strong connectivity. Comparing $\one$
+with multiples of $v$ bounds each row sum of $U_D$ between
+$W^{-n}/(1-(1-s)\mu)$ and $W^n/(1-(1-s)\mu)$.
+A block with $\mu=0$ is a zero singleton and has $U_D=[1]$.
+
+For $0<\mu<1$, Lemma~\ref{lem:sep} gives $\mu\le e^{-\Delta}$, so
+the upper bound on the row sums is at most $2W^n/\Delta$.
+For $\mu=1$, every row of $U_D$ contains an entry at least
+$W^{-n}/(ns)$. From its column vertex one can append a fixed path of
+at most $n-1$ edges to any target in the block. Each step has weight at
+least $1/(2W)$ in $(1-s)D$. The walk expansion therefore bounds every
+entry of $U_D$ from below by $W^{-n}(2W)^{-n}/(ns)$. In any block one
+also has the lower bound $(2W)^{-n}$ from a single path.
+
+Expanding the block upper triangular inverse along component paths gives
+products of inverse blocks alternating with connecting blocks of $(1-s)C$.
+There are at most $2^n$ paths beginning at $S_i$, since a topological
+order fixes the order of each subset of components. The connecting blocks
+have row norm at most $W$ and every positive entry is at least $1/(2W)$.
+Set $H=(2W)^{6n^2}$. Each $U_D$ has row norm at most $H$ and entries
+at least $H^{-1}$, with both bounds multiplied by $s^{-1}$ for critical
+blocks. Each path meets at most $p_i$ critical blocks, and some path
+meets exactly $p_i$ by \eqref{eq:normal}. Summing the upper bounds over
+all paths and retaining one positive term on a maximizing path for the
+lower bound gives the claimed orders.
+Both constants are covered by $2^n(2W)^n H^n\le K$.
+\end{proof}
+
+\subsection{The second term in the discounted value}
+
+Let $0<\delta<1$, $\gamma=1-\delta$ and $L=\log(1/\delta)$.
+For $x\in\R^n$ define
+\[
+ G^M_\delta(x)_i=\delta\log\left(\sum_j M_{ij}
+                                e^{\gamma x_j/\delta}\right).
+\]
+This map is monotone and satisfies
+$G^M_\delta(x+t\one)=G^M_\delta(x)+\gamma t\one$. Comparing two
+vectors after translation by their maximum-norm distance shows that
+$G^M_\delta$ is a $\gamma$-contraction in this norm. Denote its unique
+fixed point by $x^M$.
+
+The two-state example already predicts the scale of the correction.
+For the matrix $B$ in the introduction put
+$z_i=\exp((x_i^B-\log 2)/\delta)$. The second equation gives $z_2=1$
+and the first becomes
+\[
+ z_1(1-e^{-\delta\log z_1})=\tfrac12 .
+\]
+For small $\delta\log z_1$ the left side is close to
+$\delta z_1\log z_1$. This suggests a factor of order
+$1/(\delta L)$ each time a path gains another critical component.
+The next estimate makes this heuristic uniform, even when two
+different component radii are close.
+
+\begin{proposition}[Uniform discounted expansion]\label{prop:exp}
+If $L\ge100\log K$, then at each state $i$,
+\begin{equation}\label{eq:exp}
+ \left|x^M_i-\log r_i-d_i\delta(L-\log L)\right|
+ \le 4\delta\log K .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Set $z_i=\exp((x_i^M-\log r_i)/\delta)$ and $Z=\max_i z_i$.
+All vector powers in this proof are taken coordinatewise. Substitution
+into the fixed-point equation gives
+\[
+ z=Cz^\gamma+e,\qquad
+ e_i=\sum_{j:r_j<r_i}\frac{M_{ij}}{r_i}
+           \left(\frac{r_j}{r_i}\right)^{\gamma/\delta}z_j^\gamma .
+\]
+We first bound the contribution from the smaller rates. Each critical
+block contains a coordinate with $z_j\ge1$. Otherwise $z^\gamma>z$
+on that block, contradicting the inequality $z\ge Cz^\gamma$ after
+multiplication by a positive left Perron vector of the block.
+Each state reaches such a coordinate along a simple path of equal-rate
+edges. Applying $z_a\ge z_b^\gamma/W$ along the path gives
+$z_i\ge W^{-n}$ for all $i$. In particular $Z\ge1$.
+Lemma~\ref{lem:sep} implies
+\[
+ 0\le e_i\le W e^{-\Delta/(2\delta)}Z\le W\delta^{2n+4}Z .
+\]
+Indeed $\gamma\ge1/2$ and $\Delta\ge K^{-1}\ge e^{-L/100}$.
+Since $L\ge800n^3$, we have
+$\Delta/(2\delta)\ge e^{0.99L}/2\ge(2n+4)L$.
+
+Concavity gives $u^\gamma\le(1-\delta)u+\delta$ for every $u>0$,
+whence $z\le\res_\delta(\delta W\one+e)$. Applying
+Lemma~\ref{lem:res} and using $p_i\le n$ yields
+\[
+ Z\le K\delta^{-n}(\delta W+W\delta^{2n+4}Z).
+\]
+Since $W\le K$ and $\delta\le K^{-100}$, we have
+$2KW^2\delta^{n+4}\le2K^{3-100(n+4)}\le1$.
+Thus $KW\delta^{n+4}\le1/2$, so $Z\le2KW\delta^{1-n}$ and
+$e_i\le2KW^2\delta^{n+5}\le\delta$. A second application of \eqref{eq:res}
+now gives $z_i\le2WK\delta^{-d_i}\le K^2\delta^{-d_i}$. In particular
+$\log z_i\le nL$.
+
+The coarse bound on $\log z_i$ now identifies the useful scale of
+the resolvent. Since $z_i^\gamma/z_i=e^{-\delta\log z_i}$, put
+$a=n\delta L$, so $2a\le1/2$.
+The preceding estimate gives $z^\gamma\ge(1-a)z$.
+Combining $z\ge(1-a)Cz$ and $z\ge W^{-n}\one$ with weights
+$1-a$ and $a$ gives $z\ge(1-2a)Cz+aW^{-n}\one$. Thus
+\begin{equation}\label{eq:lowerz}
+ z_i\ge aW^{-n}(\res_{2a}\one)_i
+ \ge\frac{W^{-n}}{2K}(2n\delta L)^{-d_i}
+ \ge K^{-2}(\delta L)^{-d_i},
+\end{equation}
+where $2W^n(2n)^n\le K$. It follows that $\log z_i\ge L/2$
+whenever $d_i\ge1$.
+
+Finally, put $b=\delta L/4$. If $d_j\ge1$ then
+$z_j^\gamma\le e^{-2b}z_j\le(1-b)z_j$.
+If $d_j=0$, the estimate $z_j\le K^2$ and the tangent inequality
+above give $z_j^\gamma\le(1-b)z_j+2bK^2$. Since $\delta\le b$,
+\[
+ z\le3bWK^2\res_b\one,\qquad
+ z_i\le3WK^3\,4^{d_i}(\delta L)^{-d_i}\le K^4(\delta L)^{-d_i}.
+\]
+Taking logarithms and using \eqref{eq:lowerz} proves \eqref{eq:exp}.
+\end{proof}
+
+\section{Optimal strategies under full observation}\label{sec:algorithm}
+
+\subsection{Recovering a positional pair}
+
+Choose the parameters
+\[
+ m=1200n^3\lceil\log_2(2W)\rceil,\qquad
+ \delta=2^{-m},\qquad B=1+\lceil\log_2 W\rceil .
+\]
+In particular $L\ge100\log K$. The error in Proposition~\ref{prop:exp}
+is small enough to distinguish unequal growth pairs even when their
+first coordinates agree.
+
+\begin{lemma}\label{lem:order}
+For any two matrices $A,D$ satisfying the bounds of
+Section~\ref{sec:spectrum},
+\begin{equation}\label{eq:order}
+ P_i(A)\lexgt P_i(D)\quad\Longrightarrow\quad x_i^A>x_i^D+2\delta .
+\end{equation}
+\end{lemma}
+\begin{proof}
+If the rates coincide, the degrees differ by at least one. By
+\eqref{eq:exp}, the gap between the fixed-point coordinates is at least
+$\delta(L-\log L-8\log K)>2\delta$. If the rates differ,
+Lemma~\ref{lem:sep} and Proposition~\ref{prop:exp} give a lower bound
+of $\Delta-\delta(nL+8\log K)>2\delta$. For the last inequality use
+$\Delta\ge e^{-L/100}$ and $L\ge800 n^3$.
+\end{proof}
+
+For the game define the score and the discounted operator by
+\begin{equation}\label{eq:operator}
+ c_p(x)=\delta\log\left(\sum_j m_{pj}e^{\gamma x_j/\delta}\right),
+ \qquad G_\delta(x)_i=\min_{t\in N(i)}\max_{p\in N(t)}c_p(x).
+\end{equation}
+For $x\in[0,B]^n$ each score lies between $0$ and
+$\delta\log W+\gamma B\le B$. As in the fixed-matrix case,
+$G_\delta$ is a monotone $\gamma$-contraction.
+
+Apply the maximum-norm contraction theorem of OpenAI~\cite[Theorem~8]{openai}
+(see also Fearnley~\cite[Theorem~4.1]{fearnley}) to the self-map
+\[
+ f(z)=2G_\delta(B(z+\one)/2)/B-\one,\qquad z\in[-1,1]^n .
+\]
+Its Lipschitz constant is at most $1-2^{-m}$, so the theorem
+applies with gap parameter $b=m$. With
+$h=2m+\lceil\log_2(2B)\rceil$, the theorem returns a dyadic $z$
+within $2^{-h}$ of the fixed point, in polynomial bit time given
+the oracle described in Section~\ref{sec:precision}.
+For $x=B(z+\one)/2$, this implies
+$\norm{G_\delta(x)-x}\le B2^{-h}\le\delta^2/2$. Compute rational scores
+$\widetilde c_p$ with $|\widetilde c_p-c_p(x)|\le\delta^2/4$ and choose
+\begin{equation}\label{eq:choice}
+ \widehat\tau(t)\in\arg\max_{p\in N(t)}\widetilde c_p,\qquad
+ \widehat\sigma(i)\in\arg\min_{t\in N(i)}\max_{p\in N(t)}\widetilde c_p .
+\end{equation}
+Ties may be resolved arbitrarily. In particular, each Tribune state
+receives a single choice even if several Despot states lead to it.
+
+Write $M_*=M^{\widehat\sigma,\widehat\tau}$. Let $\mathcal M_+$ consist
+of the matrices obtained by choosing independently at each $i$ any row
+$m_{p,\cdot}$ with $p\in N(\widehat\sigma(i))$. Let $\mathcal M_-$
+allow any row $m_{\widehat\tau(t),\cdot}$ with $t\in N(i)$.
+Both families contain $M_*$. The first family may assign different replies at the same Tribune state
+depending on the preceding Despot state.
+
+\begin{lemma}[Simultaneous comparison]\label{lem:saddle}
+For every $A\in\mathcal M_+$, $D\in\mathcal M_-$ and state $i$,
+\begin{equation}\label{eq:saddle}
+ P_i(A)\lexle P_i(M_*)\lexle P_i(D).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $\widetilde G$ use the rational scores. Every row of $A$ has
+approximate score at most $\widetilde G_i$ at its source $i$, since
+$\widehat\sigma$ selects a minimizing menu. Every row of $D$ has
+approximate score at least $\widetilde G_i$, since $\widehat\tau$
+selects a maximum in each menu. Replacing the row score and the discounted operator value
+by their exact versions costs at most $\delta^2/4$ each.
+Adding the residual $\delta^2/2$ gives
+\[
+ G_\delta^A(x)\le x+\delta^2\one,\qquad
+ G_\delta^D(x)\ge x-\delta^2\one.
+\]
+The translation identity for $G_\delta^A$ shows that $x+\delta\one$
+is mapped below itself. Monotone iteration from this point gives
+$x^A\le x+\delta\one$. Similarly $x^D\ge x-\delta\one$.
+Hence $x^A\le x^D+2\delta\one$, so \eqref{eq:order} implies
+$P_i(A)\lexle P_i(D)$. Taking first $D=M_*$ and then $A=M_*$
+gives \eqref{eq:saddle}.
+\end{proof}
+
+\subsection{Finite precision}\label{sec:precision}
+
+The discount gap $\delta$ can be exponentially small, so the bit
+complexity of the contraction theorem is essential. After clearing
+denominators, $n$ and $\log W$, hence $m$ and $h$, are polynomially
+bounded in the original input length. Theorem~8 of~\cite{openai}
+requires an oracle that, given a dyadic $z\in[-1,1]^n$ and a precision
+$p$, returns a point of the same cube with $p$ fractional bits and
+sup-norm error at most $2^{-p}$ from $f(z)$. The theorem bounds the
+total query and answer lengths polynomially in $n,m,h$. We show that
+each query can be answered in polynomial bit time in its length and
+the game input length. It is the exact map $f$, not its rounded
+implementation, that must be a contraction.
+
+To evaluate the operator at a query $x\in[0,B]^n$ set $y=\gamma x/\delta$. Work only with
+$J_p=\{j:m_{pj}>0\}$ and set $a=\max_{j\in J_p}y_j$. Evaluate
+\[
+ a+\log\left(\sum_{j\in J_p}m_{pj}e^{y_j-a}\right).
+\]
+Although $a$ may be large, it is rational with polynomial bit length.
+The sum lies in $[1,W]$. For absolute accuracy $2^{-q}$ in the logarithm,
+discard terms with $y_j-a<-q-\lceil\log_2 W\rceil-4$. Their sum is
+at most $2^{-q-4}$ since $e^{-u}\le2^{-u}$ for $u\ge0$.
+Approximating each remaining exponential to absolute error $2^{-q-4}/W$
+adds at most another $2^{-q-4}$. Clip the sum to $[1,W]$, where the
+logarithm is $1$-Lipschitz.
+
+The retained exponential arguments have magnitude $O(q+\log W)$. Taylor expansion to degree a sufficiently large
+constant times $q+\lceil\log_2 W\rceil+1$ suffices by the factorial
+remainder bound. For the logarithm, extract a power of two and use
+$\log u=2\sum_{j\ge0}z^{2j+1}/(2j+1)$ with $z=(u-1)/(u+1)$ for
+$1\le u\le2$. The bound $z\le1/3$ gives geometric convergence, also
+for $\log 2$. A further $O(\log(2+\log W))$ bits compensate for the
+integer multiplier of $\log 2$. These truncated rational computations
+use polynomial bit length. For an oracle request of precision $p$,
+take $q=p+4$ for each logarithm. Multiplication by $\delta$ and
+rescaling by $2/B$ give error at most $2^{1-q}$, since $\delta\le1$
+and $B\ge1$. Minima and maxima preserve uniform error. Clip to the
+cube and round each coordinate to the nearest multiple of $2^{-p}$.
+The additional error is at most $2^{-p-1}$, so the oracle meets the
+required accuracy. The same evaluation with $q=2m+4$ gives the
+rational scores in~\eqref{eq:choice}. Thus the complete fixed-point
+computation, including its numerical evaluations, takes polynomial
+bit time. All subsequent comparisons of scores are rational.
+
+\section{Uniform bounds against history-dependent play}\label{sec:histories}
+
+The pair found in Section~\ref{sec:algorithm} is optimal in growth
+order against every fixed choice of rows. An opponent may, however,
+choose new rows at every node of a history tree. In this section write
+$P_i(M_*)=(r_i,d_i)$ and define
+\[
+ (T_+y)_i=\max_{A\in\mathcal M_+}(Ay)_i,\qquad
+ (T_-y)_i=\min_{D\in\mathcal M_-}(Dy)_i .
+\]
+Backward induction on the history tree gives
+\begin{equation}\label{eq:trees}
+ R_i^k(\widehat\sigma,\tau)\le(T_+^k\one)_i,\qquad
+ R_i^k(\sigma,\widehat\tau)\ge(T_-^k\one)_i .
+\end{equation}
+The best row at a state may change with the remaining horizon.
+We construct a comparison sequence for each family that satisfies the
+required inequality for all available rows at every sufficiently large
+horizon. We can then iterate it even when the row choices change.
+
+\subsection{Resolvents at a fixed rate}
+
+Fix a rate $\lambda$ and let $J=\{i:r_i=\lambda\}$. We call
+$\mathcal M_+$ the upper family and $\mathcal M_-$ the lower family.
+In the upper family no available row at $i\in J$ can lead to $j$
+with $r_j>\lambda$. Indeed, change only that row of $M_*$.
+A path from $j$ to a component of radius $r_j$ and the component
+itself avoid $i$, since rates cannot increase along $M_*$-edges.
+The modified matrix would have rate at least $r_j$ from $i$,
+contradicting \eqref{eq:saddle}.
+
+For the lower family we set aside the rows with a higher-rate successor.
+The rows of $M_*$ remain available. In either family, we restrict the
+retained rows to columns in $J$ and divide by $\lambda$.
+This gives a finite family $\mathcal D$ of matrices on $J$, closed under
+independent row choices and containing $D_*=M_*[J]/\lambda$.
+To extend each $D\in\mathcal D$ to the full state space, choose a
+retained preimage of each row on $J$ and use $M_*$ outside $J$. In this extension all exits from
+$J$ go to lower rates. Subsequent $M_*$-edges cannot increase the rate,
+so a path that exits cannot return. In particular the components in
+$J$ keep exactly their internal edges.
+
+Call $D$ admissible if $\rho(D)\le1$. All matrices in the upper family
+after restriction are admissible by \eqref{eq:saddle}. For any admissible
+$D$ put
+\[
+ v_D(s)=((1+s)I-D)^{-1}\one,\qquad s>0 .
+\]
+The pole order of $(v_D)_i$ at zero equals the greatest number of
+radius-one components on a path from $i$ in $D$, with order zero if
+none is reachable. This follows from the block-path expansion in the
+proof of Lemma~\ref{lem:res}, using $s/(1+s)$ in place of $s$ and
+multiplying the inverse by $1/(1+s)$. Only positivity of the constants
+is needed here.
+
+For the upper family the pole order is at most $d_i+1$. If a radius-one
+component is reachable, the full matrix has rate $\lambda$ from $i$
+and \eqref{eq:saddle} bounds the degree. Otherwise the order is zero.
+For the lower family an admissible restriction has full rate exactly
+$\lambda$ from $i$, since \eqref{eq:saddle} excludes a smaller rate
+and no path can reach a larger one. Its pole order is therefore at
+least $d_i+1$. The reference matrix $D_*$ attains $d_i+1$ in both
+families.
+
+\begin{lemma}[Simultaneous row inequalities]\label{lem:choose}
+In each family there is an admissible $D_0$ such that $v=v_{D_0}(s)$
+has pole order $d_i+1$ in coordinate $i$ for every $i\in J$.
+For all sufficiently small $s>0$ and all $D\in\mathcal D$,
+\begin{equation}\label{eq:bellman}
+ \begin{aligned}
+ (1+s)v-Dv&\ge\one &&\text{in the upper family},\\
+ (1+s)v-Dv&\le\one &&\text{in the lower family}.
+ \end{aligned}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Among admissible matrices choose $D_0$ maximizing the sum of the
+coordinates of $v_D(s)$ in the upper family and minimizing it in the
+lower family. This choice can be held fixed near $0^+$ because the
+finitely many sums are rational functions of $s$. Take $s$ smaller than
+every positive gap $\rho(D)-1$ in the family, if any.
+
+If \eqref{eq:bellman} fails in a coordinate, switch just that row of
+$D_0$ to form $E$. In the upper family every such $E$ is admissible.
+In the lower family a violation means $(Ev)_i<(D_0v)_i$ at the
+switched row, with equality elsewhere. Hence
+\[
+ \rho(E)\le\max_j\frac{(Ev)_j}{v_j}
+ \le 1+s-\min_j\frac{1}{v_j}<1+s ,
+\]
+by scaling with the positive diagonal $\operatorname{diag}(v)$.
+Our choice of $s$ excludes a spectral radius in $(1,1+s)$, so
+$E$ is admissible here too. Now
+\[
+ v_E(s)-v=((1+s)I-E)^{-1}(E-D_0)v .
+\]
+The inverse is nonnegative and has positive diagonal. The sum of
+coordinates thus strictly improves in the chosen direction, a
+contradiction. Applying \eqref{eq:bellman} to $D_*$ and multiplying
+by $((1+s)I-D_*)^{-1}$ gives $v\ge v_{D_*}(s)$ in the upper family
+and $v\le v_{D_*}(s)$ in the lower family. Together with the preceding
+pole-order bounds this gives the assertion.
+\end{proof}
+
+\subsection{Polynomial comparison sequences}
+
+For each rate and each family separately, expand the vector in
+Lemma~\ref{lem:choose} and define a vector polynomial $U$ by
+\[
+ v(s)=\sum_{q=1}^n u_qs^{-q}+O(1),\qquad
+ U(k)=\sum_{q=1}^n u_q\binom{k}{q-1}.
+\]
+Each $U_i$ has degree $d_i$ and positive leading coefficient.
+To see why the binomial basis is useful, let $\mathcal P$ discard
+the regular part of a Laurent series and replace $s^{-q}$ by
+$\binom{k}{q-1}$. Multiplication by $s$ moves every pole down one
+order. Pascal's identity gives exactly the same operation on the
+polynomial side, including the disappearance of a simple pole.
+\[
+ \mathcal P(sv)(k)=U(k+1)-U(k),\qquad
+ \mathcal P((1+s)v-Dv)(k)=U(k+1)-DU(k).
+\]
+In particular, the constant vector on the right of
+\eqref{eq:bellman} disappears.
+If the highest pole is $a s^{-q}$, the leading monomial of
+the image is $a k^{q-1}/(q-1)!$. Thus the sign near $s=0^+$
+is preserved for large $k$. A regular coordinate maps to zero. By finiteness, for all retained rows simultaneously and all
+large $k$ we have
+\[
+ DU(k)\le U(k+1)\quad\text{in the upper family},\qquad
+ DU(k)\ge U(k+1)\quad\text{in the lower family}.
+\]
+
+\begin{proof}[Proof of Theorem~\ref{thm:full}]
+Assemble $y_i(k)=r_i^k U_i(k)$ across the rate levels, separately for
+the two families. In the lower family the contributions of smaller-rate
+successors are eventually nonnegative. For any removed row at $i$ choose a positive entry $m_{ij}$ with
+$r_j>r_i$. Then
+\[
+ \frac{m_{ij}y_j(k)}{y_i(k+1)}
+ =\Theta\bigl((r_j/r_i)^k k^{d_j-d_i}\bigr)\longrightarrow\infty.
+\]
+Consequently $T_-y(k)\ge y(k+1)$ for all large $k$.
+
+In the upper family, choose $0<\eta<1$ strictly larger than every
+successor-to-source rate ratio less than one. The contributions from
+lower levels, divided by $y_i(k+1)$, are bounded by $H_0\eta^k$ for
+some finite $H_0$, since the strict exponential gap absorbs all polynomial
+factors. It follows that $T_+y(k)\le(1+H_0\eta^k)y(k+1)$.
+
+At a common sufficiently large $k_0$, compare each positive vector
+$T_\pm^{k_0}\one$ with an appropriate multiple of its $y(k_0)$.
+Monotonicity and positive homogeneity propagate the inequalities.
+The product $\prod_{k\ge k_0}(1+H_0\eta^k)$ is finite, so the upper
+multiplicative factor stays bounded. Adjusting the constants for the
+finitely many smaller horizons and using \eqref{eq:trees} proves
+\eqref{eq:main} for the integer weights.
+
+To compute the output, decompose $M_*$ into strongly connected
+components. For each diagonal block compute its characteristic polynomial
+and isolate its largest nonnegative real root, allowing zero.
+Reachability and exact algebraic comparisons determine $r_i$. In reverse topological order, set $p(S)$ equal to
+$\mathbf{1}_{\{\rho(S)=r(S)\}}$ plus the largest $p(S')$ over successor
+components with the same reachable rate $r(S')=r(S)$, taking an empty
+maximum to be zero. Then $d_i=p(S_i)-1$.
+Here $r(S)$ denotes the common reachable rate on $S$. Each block
+polynomial is monic of degree
+at most $n$, with coefficient magnitudes bounded by $(1+W)^n$ by the
+root bound. Square-free factorization and real-root isolation for
+integer polynomials take polynomial bit time. One can isolate the roots
+of the square-free part of the product of the block polynomials and
+use gcds to identify the blocks containing each root. This identifies equal radii exactly. The algorithm uses one
+contraction call, the score evaluations of Section~\ref{sec:precision},
+and the component computation above. Finally divide all reported
+rates by $Q$ to restore the original weights, replacing a defining
+polynomial $f(X)$ by $f(QX)$ and dividing the isolating endpoints by
+$Q$.
+\end{proof}
+
+\paragraph{The discounted value}
+For the scaled game choose exact greedy rows at the fixed point
+$x^\star$ of $G_\delta$. Their matrix has fixed point $x^\star$.
+The proof of Lemma~\ref{lem:saddle} with zero residual and zero
+score error establishes the same order comparison for sufficiently
+small $\delta$. The growth of $\Full_i(k)$ uniquely determines $(r_i,d_i)$,
+so Proposition~\ref{prop:exp} gives
+$x_i^\star=\log r_i+d_i\delta(L-\log L)+O(\delta\log K)$.
+
+\section{Decision problems under blind observation}\label{sec:blind}
+
+In the proof of Lemma~\ref{lem:choose} we changed a single row
+and kept every other row fixed. A blind player chooses an entire
+matrix at each step. The two decision problems now concern products
+of these matrices.
+
+\subsection{Upper bounds in the arithmetical hierarchy}
+
+The boundedness test belongs to $\Sigma^0_2$, since it can be written
+\[
+ \exists C\in\N\quad\forall w\in\mathcal A^*
+       \quad(B_w\one)_i\le C2^{|w|}.
+\]
+The inequality for a fixed word and a fixed $C$ is decidable by exact
+rational arithmetic. For strict comparison, by contrast, a single
+finite word suffices as a certificate.
+
+\begin{lemma}[Accessible products]\label{lem:cycle}
+Restrict each $B_a$ to the states reachable from $i$ in the union
+of the action graphs. With $\norm{B}$ denoting maximum row sum,
+\begin{equation}\label{eq:approx}
+ \lim_{k\to\infty}\Blind_i(k)^{1/k}
+ =\sup_{j,\,|u|\ge1}\bigl((B_u)_{jj}\bigr)^{1/|u|}
+ =\inf_{k\ge1}\max_{|w|=k}\norm{B_w}^{1/k}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The reachable set is closed under successors. The rightmost quantity,
+the joint spectral radius, bounds the upper limit by submultiplicativity.
+For the lower limit, fix a state $j$ and a nonempty word $u$.
+Reach $j$ by a fixed positive-weight prefix, repeat $u$ as many times
+as possible, and fill the remaining fewer than $|u|$ positions with a
+fixed action. The finitely many suffixes have positive row sums since no
+row is zero. Taking roots gives the corresponding term of the supremum
+as a lower bound.
+
+Let $b>0$ exceed the supremum and put $D_a=B_a/b$. Within a strongly
+connected component fix a path from $t$ back to $s$ of normalized
+weight $\alpha_{ts}>0$ for each $s,t$, allowing the empty path for
+$s=t$. Appending this path shows $(D_w)_{st}\le1/\alpha_{ts}$,
+since every nonempty product has diagonal entries at most one.
+A path changes component at most $n-1$ times. For fixed components and
+crossing times, summing the weights of all such paths gives an entry
+of a product of at most $n$ bounded diagonal blocks alternating with
+at most $n-1$ crossing matrices from a finite set. Summing gives $\norm{D_w}=O((1+|w|)^{n-1})$.
+The infimum is therefore at most $b$, proving~\eqref{eq:approx}.
+\end{proof}
+
+Running maxima of the lower bounds and minima of the upper bounds
+give converging algebraic bounds.
+Rounding outwards with errors tending to zero gives approximation to
+any positive accuracy, in agreement with the approximation theory for
+the joint spectral radius~\cite{bn}. Strict comparison with two has a
+finite witness, namely $(B_u)_{jj}>2^{|u|}$. A prefix reaching $j$
+followed by $u^\infty$ witnesses the same inequality for a stream.
+Conversely every stream is bounded at each horizon by $\Blind_i(k)$.
+Enumerating the finite witnesses proves the $\Sigma^0_1$ upper bound.
+Thus the blind rate is computably approximable, although strict
+threshold comparison is undecidable by Theorem~\ref{thm:strict}.
+
+\subsection{Probabilistic automata}\label{sec:pfa}
+
+A probabilistic finite automaton has a designated initial state $q_0$,
+a set of accepting states and a row-stochastic matrix for each input
+letter. Let $p(w)$ be the probability of finishing in an accepting state
+after reading the finite word $w$. Strict cutpoint nonemptiness
+\cite{nasuhonda,condonlipton,gimbert} and the value~$1$ problem
+\cite{gimbert,fijalkow,leaktight} are classical undecidable problems. The assertion $\sup_w p(w)=1$ means that for every $h\ge1$ some
+finite $w$ satisfies $p(w)>1-2^{-h}$. Our boundedness problem
+corresponds to the complementary condition $\sup_w p(w)<1$, or equivalently,
+isolation of cutpoint~$1$. This problem is $\Sigma^0_2$-complete by Chadha,
+Sistla, and Viswanathan~\cite{isolation}. Our encoding needs dyadic transitions and the additional
+promise that no finite word has acceptance probability one.
+Appendix~\ref{app:automata} gives reductions with these restrictions.
+
+\begin{lemma}\label{lem:pfa}
+Consider automata with dyadic transition probabilities, a nonaccepting
+start and $p(w)<1$ for every finite word $w$. On this class the following
+hardness statements hold.
+\begin{enumerate}
+\renewcommand{\labelenumi}{\textup{(\roman{enumi})}}
+\item The predicate $\exists w\ p(w)>4/5$ is $\Sigma^0_1$-hard.
+\item The predicate $\sup_w p(w)=1$ is $\Pi^0_2$-hard.
+\end{enumerate}
+\end{lemma}
+
+To compare the two observation models, extend the automaton by
+three commands. A
+\emph{restart} sends every state to $q_0$. A \emph{fair choice}
+replaces the current distribution by equal masses on a new accepting
+state and a new nonaccepting state. Original letters fix both new
+states. Finally an \emph{idle} command fixes every state.
+After erasing idle commands, the final probability is $1/2$ if
+the last special command was a fair choice. Otherwise it is the
+probability of the original word since the last restart or the start. In particular neither predicate of
+Lemma~\ref{lem:pfa} changes, and no finite word is accepted with
+probability one.
+
+\section{Two actions and unit weights}\label{sec:reduction}
+
+The two reductions use the same encoding of a probabilistic automaton
+and differ only in the destination of a single edge. If it returns to the
+start, the extra histories can branch again at the next reset. If it leads to an inactive component,
+they contribute to the total but never to a later amplification.
+
+\subsection{Encoding one symbol}
+
+Add a reset $\#$ to the extended alphabet of Section~\ref{sec:pfa}.
+A restart is an ordinary command that sends all states to $q_0$.
+A reset keeps only accepting branches active. Divide the counts at
+round $k$ by $2^k$ and call the resulting quantities masses.
+An action with two distinct successors preserves mass. In particular,
+edges to two copies of a destination implement a deterministic step.
+The inactive component consists of two states, each leading to both
+states under either action.
+
+Choose a surjection from $b$-bit strings onto all symbols, including
+$\#$, and a common denominator $2^d$ for the transition probabilities,
+with $b,d\ge1$. Each symbol occupies $L=b+d+2$ rounds.
+At block boundaries use two copies of every automaton state, and
+a third copy of $q_0$. For each source $i$ and nonempty code prefix
+of length at most $b$, create two prefix states. Under bit $a$,
+both copies of a prefix lead to the two copies of its extension by $a$;
+boundary copies act as the empty prefix. Each pair of complete-code
+states serves as the root of a depth-$d$ binary tree, with identical
+edges from the two roots. Its other vertices are distinct and its
+edges do not depend on the actions.
+
+For an ordinary symbol with matrix $P$, assign $2^d P_{ij}$ leaves
+of the tree at source $i$ to destination $j$. Each such leaf leads to
+two fresh routing states, each of which leads to the two boundary
+copies of $j$. Both rounds are independent of the actions.
+A unit mass at source $i$ therefore sends mass $P_{ij}$ to $j$,
+aggregated over its copies.
+
+For a reset, leaves retain the source. A nonaccepting leaf and both
+inactive states lead to the two inactive states under both actions.
+Each accepting leaf $\ell$ leads to a fresh node $y$ and a node $z$
+shared by all accepting leaves. Both $y$ and $z$ lead to the first two
+copies of $q_0$. Only action $1$ at $z$ has a third edge
+(Figure~\ref{fig:reset}): to the third copy of $q_0$ for strict
+comparison, or to an inactive state $\bot$ for boundedness.
+All three boundary copies of $q_0$ have identical outgoing rules.
+Every transition specified above has two distinct successors, except
+the exceptional transition at $z$.
+
+\begin{figure}[htbp]
+\centering
+% Each picture is the same two-round subgraph. Only the target of
+% z's conditional edge changes. All vertices denote distinct states.
+\newcommand{\resetpanel}[1]{%
+\begin{tikzpicture}[x=1pt,y=1pt,
+  state/.style={circle,draw=black,line width=1.05pt,inner sep=0pt,
+                minimum size=20pt,outer sep=.55pt,font=\small},
+  dest/.style={state,minimum size=26pt},
+  edgepath/.style={line width=1.05pt,-{Stealth[length=5.4pt,width=4.5pt,line width=1.05pt]},
+                   shorten >=.7pt,shorten <=.3pt}]
+  \node[state] (leaf) at (-62,0) {$\ell$};
+  \node[state] (y)    at (0,38) {$y$};
+  \node[state] (z)    at (0,-38) {$z$};
+  \node[dest]  (one)  at (0,0) {$q_0^{(1)}$};
+  \node[dest]  (two)  at (62,0) {$q_0^{(2)}$};
+  \node[dest]  (last) at (62,-38) {$#1$};
+  \draw[edgepath] (leaf) -- (y);
+  \draw[edgepath] (leaf) -- (z);
+  \draw[edgepath] (y) -- (one);
+  \draw[edgepath] (y) -- (two);
+  \draw[edgepath] (z) -- (one);
+  \draw[edgepath] (z) -- (two);
+  \draw[edgepath,dash pattern=on 4pt off 2.3pt] (z) -- (last);
+\end{tikzpicture}}
+\begin{tabular}{@{}c@{\hspace{24pt}}c@{}}
+ \resetpanel{q_0^{(3)}} & \resetpanel{\bot}\\[3pt]
+ \small (a) Strict comparison & \small (b) Boundedness
+\end{tabular}
+\caption{The last two rounds of a reset from an accepting leaf $\ell$.
+Solid edges are present under both actions. The dashed edge is present
+only under action $1$. Superscripts distinguish copies of $q_0$,
+and $\bot$ is inactive.}
+\label{fig:reset}
+\end{figure}
+
+Start with unit mass at $\ell$. Four paths of length two follow
+solid edges back to $q_0$. Each contributes $1/4$, even when two
+paths end at the same copy. The dashed edge adds a fifth path.
+In Figure~\ref{fig:reset}(a) the mass returning to $q_0$ is $5/4$,
+which explains the cutpoint $4/5$ in Lemma~\ref{lem:pfa}.
+In Figure~\ref{fig:reset}(b) the returning mass is one and the
+extra $1/4$ stays inactive.
+
+The fixed block length keeps all active histories synchronized.
+A blind bit stream specifies one common symbol per block, and every
+symbol sequence is realizable. Setting the final bit to $1$ can only
+add histories. Proper block prefixes preserve total mass. The
+construction is effective, as required for computable many-one reductions.
+
+\subsection{Strict rate comparison}
+
+\begin{proof}[Proof of Theorem~\ref{thm:strict}]
+Use part (i) of Lemma~\ref{lem:pfa} and direct the extra edge to
+$q_0$. Let $(u,v)$ be active and inactive mass at a reset boundary,
+initially $(1,0)$. Active mass starts afresh at copies of $q_0$.
+Ordinary symbols $w$ followed by a reset with the extra edge give
+\[
+ (u,v)\longmapsto
+ \bigl(\tfrac54 p(w)u,\ v+(1-p(w))u\bigr).
+\]
+Without the extra edge the active multiplier is just $p(w)$,
+and the inactive increment is unchanged. If $p(w)>4/5$, repeating
+$w\#$ with the extra edge gives rate at least
+$2(\tfrac54p(w))^{1/(L(|w|+1))}>2$. If $p(w)\le4/5$ for every $w$, active mass never increases at reset boundaries and
+each reset deposits at most one unit of inactive mass. After $t$
+blocks the total mass is at most $1+t$, including any subsequent
+partial block. The rate is then two since every action has at least
+two successors. The fair choice makes $z$ reachable. This proves
+hardness with the stated outdegrees. Lemma~\ref{lem:cycle} and the
+argument following it give the remaining claims.
+\end{proof}
+
+\subsection{Boundedness at a known exponential rate}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bounded}]
+Use part (ii) of Lemma~\ref{lem:pfa} and direct the extra edge to
+the inactive component. With the preceding notation the update is
+\begin{equation}\label{eq:reset}
+ (u,v)\longmapsto
+ \bigl(p(w)u,\ v+(1-p(w))u+p(w)u/4\bigr).
+\end{equation}
+Histories meeting at the shared node still contribute separately. If $w_1,\ldots,w_m$ are the
+successive ordinary words preceding the resets, the largest possible
+normalized count for these words at the last boundary is
+\begin{equation}\label{eq:accumulate}
+ 1+\frac14\sum_{j=1}^m\prod_{\ell=1}^j p(w_\ell).
+\end{equation}
+Indeed the active mass after reset $j$ is the corresponding product,
+regardless of the final bit. With the extra edge selected at every
+reset, the total mass increases by one quarter of this product.
+
+If $q=\sup_w p(w)<1$, expression~\eqref{eq:accumulate} is at most
+$1+q/(4(1-q))$. The same bound holds inside each block. If instead $q=1$, choose $w_j$ with
+$p(w_j)>1-2^{-j-2}$. Every product in \eqref{eq:accumulate} is at least
+$1-\sum_{j\ge1}2^{-j-2}=3/4$. Concatenating these words and resets
+therefore gives a single stream with unbounded normalized counts.
+This proves that boundedness is equivalent to the complement of the
+$\Pi^0_2$ predicate in Lemma~\ref{lem:pfa}. Together with the upper
+bound it gives $\Sigma^0_2$-completeness.
+
+After $t$ blocks the normalized count of every stream lies between
+$1$ and $1+t/4$ by the minimum outdegree and~\eqref{eq:accumulate}.
+Taking roots gives rate~$2$ on every stream. If a bit stream has
+eventual period $P$, then after the first complete block in its
+periodic tail the sequence of blocks has period $P/\gcd(P,L)$.
+If there are only finitely many resets, the normalized count is
+eventually constant. Otherwise there are finitely many intervening
+words between successive resets in the periodic tail. Each has
+acceptance probability strictly below one, so their maximum $q'<1$.
+The active mass at the start of the tail is at most one. By
+\eqref{eq:reset}, all subsequent resets add at most
+$q'/(4(1-q'))$ in total after the first tail reset.
+Thus every eventually periodic stream has bounded normalized counts.
+
+Under full observation the player may choose different code bits on
+different branches, even within a block. All active paths still reach a leaf at the
+same time. The last two rounds at each leaf return at most the
+incoming normalized mass to active states and create at most a
+quarter of that mass in surplus. Summing over the leaves shows that
+active mass never exceeds one at a boundary and that total normalized
+mass increases by at most $1/4$ per block. To obtain linear growth, first make a fair choice. In the
+next block play a reset with the additional successor on accepting
+branches and a restart on nonaccepting branches. All active mass
+returns to $q_0$ and the inactive mass increases by $1/8$ every two
+blocks. Normalized counts cannot decrease between boundaries, since
+every action has at least two successors. Thus
+$\Full_{q_0}(k)=\Theta(k2^k)$. The shared node is reachable by a fair choice followed by a reset.
+It is the only state where either action can have three successors,
+and only action $1$ does.
+\end{proof}
+
+\paragraph{Summing over initial states}
+One may instead sum over starting states, as in~\cite{asarin}.
+Under full observation~\eqref{eq:main} applies term by term because
+the pair works from every state. The sum has the largest growth pair
+in lexicographic order.
+
+For blind play require one common word for all starts. In each
+reduction discard states unreachable from $i=q_0$, retaining the
+exceptional row, and write $D_a=B_a/2$. For each remaining $j$
+fix a word $v_j$ with $\alpha_j=(D_{v_j})_{ij}>0$. Nonnegativity gives
+\begin{equation}\label{eq:reach}
+ (D_w\one)_i\le\one^{\mathsf T}D_w\one
+ \le\sum_j\alpha_j^{-1}(D_{v_jw}\one)_i .
+\end{equation}
+The prefixes have fixed lengths, so taking maxima and then roots
+preserves the upper rate. A uniform bound also transfers in both
+directions. In the boundedness reduction the right side is
+$O(1+|w|)$ and the left side is at least one. For an eventually
+periodic stream every prefixed stream is eventually periodic as well.
+Under full observation, following $v_j$ and continuing optimally at $j$
+gives $\alpha_j 2^{-k}\Full_j(k)\le
+2^{-k-|v_j|}\Full_i(k+|v_j|)$. Thus the sum still has order $k2^k$.
+
+\begin{corollary}[Uniform boundedness of matrix products]\label{cor:matrix-bounded}
+Deciding whether a finite set of nonnegative rational matrices has
+uniformly bounded products is $\Sigma^0_2$-complete. Hardness holds
+even for pairs of matrices with entries in $\{0,1/2\}$ such that every
+nonempty product is power bounded and has spectral radius one.
+\end{corollary}
+\begin{proof}
+For a nonempty word $u$ apply~\eqref{eq:reach} to $w=u^h$ in the
+boundedness reduction. The streams $v_ju^\infty$ give bounds independent
+of $h$. Thus every $D_u$ is power bounded, and $\rho(D_u)=1$ since
+$D_u\one\ge\one$. By~\eqref{eq:reach}, uniform boundedness of all products
+is equivalent to boundedness of the normalized values at the designated
+start in the reduction. The matrices have entries in $\{0,1/2\}$ by
+construction, so Theorem~\ref{thm:bounded} gives hardness.
+Membership for general rational matrices follows by quantifying an
+integer bound and then a word.
+\end{proof}
+
+\appendix
+\section{Automata for the two reductions}\label{app:automata}
+
+Our unary-field checks are related to the counter-machine verification
+method of Condon and Lipton~\cite{condonlipton}. A weighted automaton assigns two positive
+weights to each syntactically valid computation record. Their ratio is one if every update
+is correct and at least $5/4$ if any update is wrong. Repeated trials
+turn the relative weights into acceptance odds.
+
+\subsection{Computations and local checks}
+
+For the strict cutpoint problem, we start with the $\Sigma^0_1$-complete
+acceptance problem for a program and a specified input. For the
+value~$1$ problem, let $R$ be a decidable relation and $x$ an input.
+Consider the predicate
+\begin{equation}\label{eq:pi2}
+ \forall j\ge1\quad\exists t\quad R(x,j,t).
+\end{equation}
+A program on positive unary input $n$ accepts if it finds a witness
+$t$ for each $j\le n$. Its accepted inputs are unbounded exactly when
+\eqref{eq:pi2} holds. This is the general $\Pi^0_2$ form, up to a
+change of indexing.
+
+We use a fixed finite number of counters with unit increments, unit
+decrements and zero tests. Such programs simulate Turing machines by
+representing two stacks as integers in a fixed base with nonzero
+digits. Auxiliary counters implement multiplication, division and
+remainder by repeated unit transfers. See also
+Dudenhefner~\cite{counters} for background on counter machines.
+
+A record describes a proposed accepting computation. A configuration
+consists of a finite header giving its control state and outgoing
+instruction, followed by one unary field per counter. A final header
+specifies acceptance. Finite control checks the record format, initial
+and terminal control states, input format, zero tests, legality of
+decrements and control flow. For the first reduction the initial counter
+values are fixed. For the second they are zero except for the positive
+unary input. The remaining tests concern numerical changes between
+consecutive configurations.
+
+A counter update $b=a+d$, where $d\in\{-1,0,1\}$, is valid exactly when
+$u=v$ for
+\[
+ u=a+\max(d,0),\qquad v=b+\max(-d,0).
+\]
+For each such check put $X=2^{-u}$ and $Y=2^{-v}$. Assign to a
+syntactically valid record the weights
+\begin{equation}\label{eq:record}
+ s=\prod XY,\qquad t=\prod\frac{X^2+Y^2}{2},
+\end{equation}
+where the products run over all checks. Both weights are positive.
+The local weights differ by $(X-Y)^2/2$, as in the
+squared-difference test of Nasu and Honda~\cite{nasuhonda}
+(see Rote~\cite[Section~10.1]{rote}).
+We use the ratio of the two local weights, $(2^{u-v}+2^{v-u})/2$.
+Hence $t/s=1$ for a genuine computation and $t/s\ge5/4$ for a false record.
+
+\begin{lemma}\label{lem:record-rep}
+The record weights $s$ and $t$, extended by zero on invalid syntax,
+have effective finite linear representations over the nonnegative
+dyadic rationals.
+\end{lemma}
+\begin{proof}
+Index the configurations by $\nu=0,\ldots,T$ and the $c$ counters
+by $j=1,\ldots,c$. Write $a_{\nu j}$ for the unary lengths and
+$d_{\nu j}$ for the update offsets in the outgoing header, when
+$\nu<T$. A finite syntax parser records the current header, field
+index and the emptiness flags needed for the tests above.
+The first and last headers distinguish the missing incoming and
+outgoing checks.
+
+For $s$, assign weight $2^{-\sum_j|d_{\nu j}|}$ at each outgoing header.
+Each unary letter of field $j$ receives one factor $1/2$ if the
+configuration has an incoming check and one if it has an outgoing
+check. All other letters have weight one. This charges precisely
+$XY$ for each check.
+
+For $t$, at each outgoing header choose a vector
+$\theta_\nu\in\{L,R\}^c$, with weight $2^{-c}$. Also charge
+\[
+ 4^{-\sum_{j=1}^c
+  \left(\mathbf1_{\theta_{\nu j}=L}\max(d_{\nu j},0)
+       +\mathbf1_{\theta_{\nu j}=R}\max(-d_{\nu j},0)\right)} .
+\]
+Each unary letter of field $j$ in configuration $\nu$ receives weight
+\[
+ 4^{-\left(\mathbf1_{\theta_{\nu-1,j}=R}
+          +\mathbf1_{\theta_{\nu j}=L}\right)},
+\]
+with a missing selector interpreted as contributing zero.
+The state stores only the incoming and outgoing selector vectors
+and the parser state. At the next header the outgoing vector becomes
+the incoming one, and a new vector is chosen unless this is the
+final configuration. No unary length is stored. For valid syntax,
+each sequence of selectors gives one path, charging $X^2/2$ or $Y^2/2$
+for each check; summing over the independent selectors gives $t$.
+
+For each input letter, form a matrix whose entry is the sum of the
+weights of the transitions between the corresponding states. The
+initial row selects the initial parser state, and the final column
+indicates successful syntax termination. The matrix product therefore
+sums the path weights just described. All transition, initial and
+final weights are nonnegative dyadic rationals, and all state sets
+are effectively finite.
+\end{proof}
+
+\subsection{Acceptance and rejection weights}
+
+For the strict test a trial consists of a single record. Give it
+acceptance weight $A=9s$ and rejection weight $R=2t$. For a genuine
+computation $A/(A+R)=9/11>4/5$. A false one has
+$A/(A+R)\le9/(9+5/2)=18/23<4/5$.
+
+For the value~$1$ test we must distinguish unbounded genuine inputs
+from arbitrarily large false inputs. A trial is a nonempty list of
+$k$ records separated by delimiters. Let $n_i$ be the positive unary
+input in record $i$ and let $s_i,t_i$ be its weights. Two
+terms distinguish these cases: averaging $2^{-n_i}$ detects small inputs, and a product
+of the ratios $t_i/s_i$ detects false records. Define
+\begin{equation}\label{eq:trial}
+ A=k\prod_{i=1}^k s_i,\qquad
+ R=\left(\sum_{i=1}^k 2^{-n_i}\right)\prod_{i=1}^k s_i+
+     \prod_{i=1}^k t_i .
+\end{equation}
+For a record $w$ put $s_1(w)=2^{-n(w)}s(w)$; its representation
+charges an extra $1/2$ per input unit in the initial configuration.
+For $g=s$ or $g=s_1$, use two boundary states indicating whether
+a record has already been marked. Reading a record $w$ has transfer
+matrix
+\[
+ E_g(w)=\begin{pmatrix}s(w)&g(w)\\0&s(w)\end{pmatrix}.
+\]
+The $(1,2)$ entry of $E_g(w_1)\cdots E_g(w_k)$ is
+$\sum_i g(w_i)\prod_{\ell\ne i}s(w_\ell)$.
+To realize these transfers, use a distinct copy of the corresponding
+record representation for each nonzero entry. At a separator, an
+outer product of its final column and the next initial row joins
+precisely the copies with matching boundary states. Start in state
+one and finish in state two. This gives $A$ for $g=s$ and the first
+term of $R$ for $g=s_1$. A separate one-state boundary construction
+using $t$ gives the other term. Direct sums give the two final
+columns, and a deterministic syntax test excludes malformed trials.
+All these constructions preserve nonnegative dyadic weights.
+
+Suppose genuine accepting inputs are bounded by $N$, and $b$ out
+of $k$ records are false. We have $\prod_i(t_i/s_i)\ge(5/4)^b\ge b/4$.
+It follows from \eqref{eq:trial} that
+\[
+ \frac RA\ge\frac{(k-b)2^{-N}+b/4}{k}\ge\min(2^{-N},1/4).
+\]
+Conversely, $k$ copies of a genuine accepting record with input $n$
+give $R/A=2^{-n}+1/k$. Thus the supremum of $A/(A+R)$ over valid
+trials is one exactly when the set of genuine accepting inputs is
+unbounded.
+
+\subsection{Stochastic realization}
+
+\begin{proof}[Proof of Lemma~\ref{lem:pfa}]
+We adapt the restart construction of Chistikov et al.~
+\cite[Proposition~5.3 and Construction~5.4]{bigo}
+by normalizing with powers of two to preserve dyadic probabilities.
+For either construction write $A(w)=\lambda L_w u$ and
+$R(w)=\lambda L_w v$, using a common nonnegative dyadic representation
+with two final columns. Choose powers of two $D_0,D,D_f\ge1$ such that
+\[
+ \lambda\one\le D_0,\qquad
+ L_a\one\le D\one\quad\text{for each input letter }a,\qquad
+ u+v\le D_f\one .
+\]
+Add a waiting state and two absorbing states for acceptance and
+rejection. The initial distribution $\pi$ places mass $\lambda/D_0$
+on the working states and the remaining mass on the waiting state.
+On letter $a$ the working states use $L_a/D$ and send unused mass
+to waiting. The waiting state persists until a new
+end-of-trial delimiter is read.
+
+At that delimiter a working state $i$ sends probabilities $u_i/D_f$
+and $v_i/D_f$ to the two absorbing states. It distributes the remaining
+mass according to $\pi$. The waiting state also returns to $\pi$.
+For a trial $w$ begun with unit undecided mass, the two decision
+probabilities are therefore
+\[
+ a_w=\frac{A(w)}{D_0D^{|w|}D_f},\qquad
+ b_w=\frac{R(w)}{D_0D^{|w|}D_f}.
+\]
+All remaining undecided mass starts the next trial with distribution
+$\pi$ up to scale. For a sequence of completed trials let $z_0=1$ and
+$z_j=z_{j-1}(1-a_{w_j}-b_{w_j})$. The acceptance probability is
+\[
+ \sum_{j=1}^m z_{j-1}a_{w_j}
+ =\sum_{j:\,a_{w_j}+b_{w_j}>0}(z_{j-1}-z_j)
+       \frac{A(w_j)}{A(w_j)+R(w_j)} .
+\]
+The coefficients are nonnegative and sum to $1-z_m\le1$. Malformed
+trials leave the undecided mass unchanged, and an unfinished suffix
+cannot put mass into an absorbing state.
+Moreover, each trial with positive acceptance also has positive
+rejection, so no finite input has acceptance probability one.
+
+For the converse, repeating a fixed trial with $a_w+b_w>0$ a total of
+$h$ times gives acceptance probability
+\[
+ \frac{a_w}{a_w+b_w}\left(1-(1-a_w-b_w)^h\right).
+\]
+It approaches the trial ratio as $h$ tends to infinity. Thus a strict
+ratio above $4/5$ is witnessed by some finite input, and the supremum
+of the finite acceptance probabilities equals the supremum of the
+valid trial ratios, with value zero if there are no valid trials.
+
+Finally, give a fresh nonaccepting state $q_0$ the $\pi$-average of
+the original transition rows on each letter. No original transition
+points to $q_0$. This realizes the initial distribution for every
+nonempty word, with acceptance zero on the empty word. All transition
+probabilities are dyadic. Applying the two trial comparisons proves the
+lemma.
+\end{proof}
+
+\section*{Disclosure on AI Use}
+ChatGPT assisted with mathematical exploration, proof development,
+computational checks, Lean formalization, and manuscript preparation. The authors assume
+responsibility for all content.
+
+\begin{thebibliography}{26}
+
+\bibitem{operator}
+M.~Akian, S.~Gaubert, J.~Grand-Cl\'ement, and J.~Guillaud, \emph{The operator approach to entropy games},
+Theory Comput. Syst., 63 (2019), pp.~1089--1130,
+\url{https://doi.org/10.1007/s00224-019-09925-z}.
+
+\bibitem{mfcs}
+M.~Akian, S.~Gaubert, U.~Naepels, and B.~Terver, \emph{Solving irreducible stochastic mean-payoff games and entropy games by relative Krasnoselskii--Mann iteration},
+in 48th International Symposium on Mathematical Foundations of Computer Science (MFCS), LIPIcs 272, 2023, pp.~10:1--10:15,
+\url{https://doi.org/10.4230/LIPIcs.MFCS.2023.10}.
+
+\bibitem{agks22}
+X.~Allamigeon, S.~Gaubert, R.~D. Katz, and M.~Skomra, \emph{Universal complexity bounds based on value iteration and application to entropy games},
+in 49th International Colloquium on Automata, Languages, and Programming (ICALP), LIPIcs 229, 2022, pp.~110:1--110:20,
+\url{https://doi.org/10.4230/LIPIcs.ICALP.2022.110}.
+
+\bibitem{agks}
+X.~Allamigeon, S.~Gaubert, R.~D. Katz, and M.~Skomra, \emph{Universal complexity bounds based on value iteration for stochastic mean payoff games and entropy games},
+Inform. and Comput., 302 (2025), 105236,
+\url{https://doi.org/10.1016/j.ic.2024.105236}.
+
+\bibitem{asarin}
+E.~Asarin, J.~Cervelle, A.~Degorre, C.~Dima, F.~Horn, and V.~Kozyakin, \emph{Entropy games and matrix multiplication games},
+in 33rd Symposium on Theoretical Aspects of Computer Science (STACS), LIPIcs 47, 2016, pp.~11:1--11:14,
+\url{https://doi.org/10.4230/LIPIcs.STACS.2016.11}.
+First preprint: \emph{Entropy Games}, \href{https://arxiv.org/abs/1506.04885v1}{arXiv:1506.04885v1}, June 2015.
+
+\bibitem{bn}
+V.~D. Blondel and Y.~Nesterov, \emph{Computationally efficient approximations of the joint spectral radius},
+SIAM J. Matrix Anal. Appl., 27 (2005), pp.~256--272,
+\url{https://doi.org/10.1137/040607009}.
+
+\bibitem{bt}
+V.~D. Blondel and J.~N. Tsitsiklis, \emph{The boundedness of all products of a pair of matrices is undecidable},
+Systems Control Lett., 41 (2000), pp.~135--140,
+\url{https://doi.org/10.1016/S0167-6911(00)00049-9}.
+
+\bibitem{bondarenko}
+I.~Bondarenko, \emph{Dynamics of piecewise linear maps and sets of nonnegative matrices},
+Linear Algebra Appl., 431 (2009), pp.~495--510,
+\url{https://doi.org/10.1016/j.laa.2009.02.038}.
+
+\bibitem{isolation}
+R.~Chadha, A.~P. Sistla, and M.~Viswanathan, \emph{Probabilistic automata with isolated cut-points},
+in Mathematical Foundations of Computer Science (MFCS), Lecture Notes in Comput. Sci. 8087, 2013, pp.~254--265,
+\url{https://doi.org/10.1007/978-3-642-40313-2_24}.
+
+\bibitem{bigo}
+D.~Chistikov, S.~Kiefer, A.~S. Murawski, and D.~Purser, \emph{The big-$O$ problem},
+Log. Methods Comput. Sci., 18 (2022), article~40,
+\url{https://doi.org/10.46298/LMCS-18(1:40)2022}.
+
+\bibitem{condonlipton}
+A.~Condon and R.~J. Lipton, \emph{On the complexity of space bounded interactive proofs},
+in 30th Annual Symposium on Foundations of Computer Science (FOCS), 1989, pp.~462--467.
+
+\bibitem{copyless}
+W.~Czerwi\'nski, E.~Lefaucheux, F.~Mazowiecki, D.~Purser, and M.~A. Whiteland, \emph{The boundedness and zero isolation problems for weighted automata over nonnegative rationals},
+in 37th Annual ACM/IEEE Symposium on Logic in Computer Science (LICS), 2022, pp.~1--13,
+\url{https://doi.org/10.1145/3531130.3533336}.
+
+\bibitem{demoura2021}
+L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language},
+in Automated Deduction -- CADE~28, Lecture Notes in Comput. Sci. 12699, Springer, 2021, pp.~625--635,
+\url{https://doi.org/10.1007/978-3-030-79876-5_37}.
+
+\bibitem{counters}
+A.~Dudenhefner, \emph{Certified decision procedures for two-counter machines},
+in 7th International Conference on Formal Structures for Computation and Deduction (FSCD), LIPIcs 228, 2022, pp.~16:1--16:18,
+\url{https://doi.org/10.4230/LIPIcs.FSCD.2022.16}.
+
+\bibitem{fearnley}
+J.~Fearnley, \emph{How OpenAI solved the $L_\infty$-norm contraction problem in polynomial time},
+preprint, 2026,
+\url{https://arxiv.org/abs/2612.02217v1}.
+
+\bibitem{fijalkow}
+N.~Fijalkow, \emph{What is known about the value 1 problem for probabilistic automata?},
+preprint, 2014,
+\url{https://arxiv.org/abs/1410.3770}.
+
+\bibitem{leaktight}
+N.~Fijalkow, H.~Gimbert, E.~Kelmendi, and Y.~Oualhadj, \emph{Deciding the value 1 problem for probabilistic leaktight automata},
+Log. Methods Comput. Sci., 11 (2015), article~12,
+\url{https://doi.org/10.2168/LMCS-11(2:12)2015}.
+
+\bibitem{friedland}
+S.~Friedland and H.~Schneider, \emph{The growth of powers of a nonnegative matrix},
+SIAM J. Algebraic Discrete Methods, 1 (1980), pp.~185--200,
+\url{https://doi.org/10.1137/0601022}.
+
+\bibitem{gimbert}
+H.~Gimbert and Y.~Oualhadj, \emph{Probabilistic automata on finite words: Decidable and undecidable problems},
+in Automata, Languages and Programming (ICALP), Part~II, 2010, pp.~527--538,
+\url{https://doi.org/10.1007/978-3-642-14162-1_44}.
+
+\bibitem{hm}
+M.~Hajiaghayi and D.~Mittal, \emph{Explicit polynomial bounds for linear programming and maximum-norm fixed points},
+Hexagon preprint 2612.00833v2, 2026,
+\url{https://hexagonmath.org/2612.00833v2}.
+
+\bibitem{mathlib2020}
+The Mathlib Community, \emph{The Lean mathematical library},
+in Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP), ACM, 2020, pp.~367--381,
+\url{https://doi.org/10.1145/3372885.3373824}.
+
+\bibitem{nasuhonda}
+M.~Nasu and N.~Honda, \emph{Mappings induced by PGSM-mappings and some recursively unsolvable problems of finite probabilistic automata},
+Information and Control, 15 (1969), pp.~250--273,
+\url{https://doi.org/10.1016/S0019-9958(69)90449-5}.
+
+\bibitem{openai}
+OpenAI, \emph{Strongly polynomial linear programming},
+\href{https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/Strongly-polynomial-linear-programming-November-24-2026/paper.pdf}{preprint}, November 24, 2026 edition.
+
+\bibitem{rote}
+G.~Rote, \emph{Probabilistic finite automaton emptiness is undecidable},
+\href{https://page.mi.fu-berlin.de/rote/Papers/pdf/Probabilistic\%2BFinite\%2BAutomaton\%2BEmptiness\%2Bis\%2Bundecidable.pdf}{manuscript}, July 1, 2025 (earlier version:
+\href{https://arxiv.org/abs/2405.03035v2}{arXiv:2405.03035v2}).
+
+\bibitem{zijm}
+W.~H.~M. Zijm, \emph{Generalized eigenvectors and sets of nonnegative matrices},
+Linear Algebra Appl., 59 (1984), pp.~91--113,
+\url{https://doi.org/10.1016/0024-3795(84)90161-7}.
+
+\bibitem{zijm2}
+W.~H.~M. Zijm, \emph{Asymptotic expansions for dynamic programming recursions with general nonnegative matrices},
+J. Optim. Theory Appl., 54 (1987), pp.~157--191,
+\url{https://doi.org/10.1007/BF00940410}.
+
+\end{thebibliography}
+\end{document}

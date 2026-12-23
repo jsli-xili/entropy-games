@@ -1,51 +1,48 @@
-# Entropy Games in Polynomial Time
+# Growth in Entropy Games: Polynomial Time and Undecidability
 
-This repository contains the paper *Entropy Games in Polynomial Time* by **Jiashuo Li** (Zhengzhou University of Light Industry) and **Haoran Xu** (Henan Polytechnic University), and its Lean 4 development.
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25552349.svg)](https://doi.org/10.5281/zenodo.25552349)
 
-Both authors contributed equally and share first authorship.
+**Jiashuo Li and Haoran Xu**
 
-[Paper (PDF)](paper/Entropy-Games-in-Polynomial-Time.pdf) · [LaTeX source](paper/Entropy-Games-in-Polynomial-Time.tex)
+[Paper (PDF)](paper/entropy-games.pdf) · [LaTeX source](paper/entropy-games.tex) · [SIAM LaTeX macros](https://epubs.siam.org/journal-authors) · [Lean theorems](MainResults.lean)
 
-Akian, Gaubert, Naepels and Terver ([MFCS 2023, p. 10:4](https://doi.org/10.4230/LIPIcs.MFCS.2023.10)) asked whether general entropy games can be solved in polynomial time. We give an affirmative answer via a statewise spectral comparison and the maximum-norm contraction algorithm ([Fearnley, Theorem 4.1](https://arxiv.org/abs/2612.02217v1)).
+We resolve the polynomial-time solvability problem for general entropy games with full observation, still open at ICALP 2022 and MFCS 2023. Under blind observation, strict comparison of the growth rate is undecidable, confirming Asarin et al.'s 2015 conjecture on imperfect information.
 
 ## Main results
 
-For finite entropy games with binary-encoded positive rational weights on People's edges and no dead ends, we obtain a deterministic polynomial-bit-time algorithm computing:
+Let $H_i(k)$ be the value after $k$ rounds from state $i$, and let $r_i$ be its exponential growth rate. In the blind model, the maximizer chooses one action for all branches in each round.
 
-- optimal positional strategies for both players, simultaneously at every initial state;
-- exact growth-rate values as real algebraic numbers;
-- rational threshold decisions.
+| Paper | Result | Lean theorem |
+|---|---|---|
+| Theorem 1.1 | Exact growth order $\Theta(k^{d_i}r_i^k)$ and a pair of optimal positional strategies in deterministic polynomial bit time. | [`exact_growth`](Lean/Statements/ExactGrowth.lean#L10) |
+| Theorem 1.2 | The blind growth rate is computably approximable; deciding whether $r_i>2$ is $\Sigma^0_1$-complete. | [`strict_rate`](Lean/Statements/StrictRate.lean#L11) |
+| Theorem 1.3 | Deciding whether $H_i(k)=O(2^k)$ under blind observation is $\Sigma^0_2$-complete, even when every stream has rate $2$ and every eventually periodic stream has bounded normalized counts. | [`critical_boundedness`](Lean/Statements/CriticalBound.lean#L11) |
+| Corollary 6.1 | Uniform boundedness of matrix products is $\Sigma^0_2$-complete even for a pair of matrices with entries in $\{0,1/2\}$ whose nonempty products are all power bounded with spectral radius $1$. | [`matrix_products`](Lean/Statements/MatrixProducts.lean#L9) |
 
-## Formalization
+Both blind hardness results hold with two actions and unit weights: every state-action pair has two distinct successors except one with three. The hard instances in Theorem 1.3 have growth order $\Theta(k2^k)$ under full observation.
 
-| Paper | Lean theorem |
-| --- | --- |
-| Lemma 2 — Statewise spectral comparison | [`spectral_comparison`](EntropyGames/MainTheorems.lean) |
-| Theorem 1 — Recovery of optimal positional strategies | [`optimal_positional_from_approx`](EntropyGames/MainTheorems.lean) |
+## Lean formalization
 
-The Lean theorems use the classical matrix radius laws as explicit hypotheses; policy recovery also assumes the uniform eigenvalue separation estimate and an approximate fixed point. See [formalization scope](Verification/formalization-scope.tex).
+All four results are formalized in Lean 4 using Mathlib. The formalization includes the contraction solver, a finite-alphabet Turing machine with polynomial time and space bounds for full observation, and primitive recursive many-one reductions for the hardness results. Some intermediate results use alternative proofs.
 
-[Game model](EntropyGames/GameModel.lean) · [Specifications](Verification/Specifications.lean) · [Axiom audit](CoreAudit.lean)
+Use `import MainResults` to access the four statements in the `Zenodo` namespace.
+
+[Mathematical definitions](Lean/EntropyGames/) · [Specifications](Verification/Specifications.lean) · [Axiom audit](CoreAudit.lean)
 
 ## Build and verify
 
-Install Git, [Elan](https://github.com/leanprover/elan), and Python 3.8 or later.
+Install Git, [Elan](https://github.com/leanprover/elan), and Python 3.10 or later. The project pins Lean and Mathlib to 4.34.1. Run from the repository root:
 
 ```sh
-lake exe cache get
-python3 Verification/verify.py
+python3 Verification/verify.py --fresh --mathlib-cache
 ```
 
-Use `python` on Windows.
+Use `python` on Windows. The script checks the theorem interfaces, builds the project, audits axiom dependencies, and replays the project modules in the Lean kernel.
 
-## Build the paper
+## License
 
-```sh
-cd paper
-pdflatex -interaction=nonstopmode -halt-on-error Entropy-Games-in-Polynomial-Time.tex
-pdflatex -interaction=nonstopmode -halt-on-error Entropy-Games-in-Polynomial-Time.tex
-```
+The Lean code is licensed under the [Apache License 2.0](LICENSE). The authors retain copyright in the paper.
 
-## Citation
+## Acknowledgment
 
-[CITATION.cff](CITATION.cff)
+ChatGPT assisted with the development and checking of the Lean proofs.

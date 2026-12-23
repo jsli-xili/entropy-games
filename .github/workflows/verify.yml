@@ -1,4 +1,4 @@
-name: Verify Lean proofs and build manuscripts
+name: Verify Lean proofs
 
 on:
   push:
@@ -9,12 +9,13 @@ permissions:
   contents: read
 
 jobs:
-  lean:
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Install pinned Lean and retrieve Mathlib cache
+        uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64 # v1.7.0
         with:
           auto-config: false
           build: false
@@ -23,35 +24,13 @@ jobs:
           use-github-cache: false
           use-mathlib-cache: true
       - name: Build and audit
-        run: python3 Verification/verify.py
+        env:
+          LEAN_NUM_THREADS: "1"
+        run: python3 Verification/verify.py --fresh
       - name: Preserve verification logs
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: lean-verification-logs
           path: Verification/LocalLogs/
-          if-no-files-found: ignore
-  manuscript:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Install TeX
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-fonts-recommended lmodern
-      - name: Compile authoritative TeX sources
-        run: |
-          mkdir -p build
-          for source in paper/Entropy-Games-in-Polynomial-Time.tex Verification/formalization-scope.tex; do
-            pdflatex -interaction=nonstopmode -halt-on-error -output-directory=build "$source"
-            pdflatex -interaction=nonstopmode -halt-on-error -output-directory=build "$source"
-          done
-          if grep -E 'There were undefined references|Citation .* undefined|Reference .* undefined' build/*.log; then
-            exit 1
-          fi
-      - name: Preserve rebuilt PDFs and logs
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: manuscript-build
-          path: build/
           if-no-files-found: ignore

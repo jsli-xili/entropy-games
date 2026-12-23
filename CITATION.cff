@@ -1,34 +1,26 @@
 cff-version: 1.2.0
-message: "If you use this work, please cite the preprint as below."
-title: "Entropy Games in Polynomial Time"
+message: "Please cite the paper when using this formalization."
+title: "Growth in Entropy Games: Polynomial Time and Undecidability"
+type: software
+repository-code: "https://github.com/jsli-xili/entropy-games"
 authors:
   - given-names: Jiashuo
     family-names: Li
     affiliation: "Zhengzhou University of Light Industry"
+    orcid: "https://orcid.org/0009-0003-9197-4790"
   - given-names: Haoran
     family-names: Xu
     affiliation: "Henan Polytechnic University"
-    email: "362422020120@home.hpu.edu.cn"
     orcid: "https://orcid.org/0009-0002-5645-467X"
-repository-code: "https://github.com/jsli-xili/entropy-games-in-polynomial-time"
-url: "https://github.com/jsli-xili/entropy-games-in-polynomial-time"
-type: software
-keywords:
-  - entropy games
-  - polynomial-time algorithms
-  - spectral radius
-  - maximum-norm contractions
 preferred-citation:
   type: unpublished
-  title: "Entropy Games in Polynomial Time"
+  title: "Growth in Entropy Games: Polynomial Time and Undecidability"
   authors:
     - given-names: Jiashuo
       family-names: Li
-      affiliation: "Zhengzhou University of Light Industry"
+      orcid: "https://orcid.org/0009-0003-9197-4790"
     - given-names: Haoran
       family-names: Xu
-      affiliation: "Henan Polytechnic University"
-      email: "362422020120@home.hpu.edu.cn"
       orcid: "https://orcid.org/0009-0002-5645-467X"
   year: 2026
-  url: "https://github.com/jsli-xili/entropy-games-in-polynomial-time"
+  doi: "10.5281/zenodo.25552349"
